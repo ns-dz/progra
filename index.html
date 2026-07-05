@@ -1,0 +1,3798 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>RentalPro DZ - نظام إدارة الكراء</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        /* ================================================================
+                   CSS VARIABLES & RESET
+                   ================================================================ */
+        :root {
+            --bg-primary: #0a0e12;
+            --bg-secondary: #111820;
+            --bg-card: #18222e;
+            --bg-card-hover: #1f2c3d;
+            --bg-input: #0d151e;
+            --bg-input-focus: #1a2838;
+            --bg-hover: #253545;
+            --text-primary: #edf2f7;
+            --text-secondary: #94a9c2;
+            --text-muted: #5a7a94;
+            --text-accent: #2bc48a;
+            --border-color: #1e2d3d;
+            --shadow-color: rgba(0, 0, 0, 0.6);
+            --shadow-glow: rgba(43, 196, 138, 0.15);
+            --accent: #2bc48a;
+            --accent-dark: #1fa87a;
+            --accent-light: #4ad6a0;
+            --accent-gradient: linear-gradient(135deg, #2bc48a 0%, #1a9d72 100%);
+            --danger: #e74c5e;
+            --danger-dark: #c0392b;
+            --warning: #f39c12;
+            --warning-dark: #d68910;
+            --info: #3498db;
+            --purple: #8e44ad;
+            --radius: 20px;
+            --radius-sm: 12px;
+            --radius-xs: 8px;
+            --radius-pill: 50px;
+            --transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            --transition-slow: 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            --transition-bounce: 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            --font-size: 16px;
+            --sidebar-width: 270px;
+            --shadow-card: 0 4px 24px rgba(0, 0, 0, 0.3);
+            --shadow-card-hover: 0 8px 48px rgba(0, 0, 0, 0.5);
+            --glow-accent: 0 0 30px rgba(43, 196, 138, 0.15);
+        }
+
+        /* Light Theme */
+        [data-theme="light"] {
+            --bg-primary: #f0f4f9;
+            --bg-secondary: #e4eaf1;
+            --bg-card: #ffffff;
+            --bg-card-hover: #f7fafc;
+            --bg-input: #edf2f7;
+            --bg-input-focus: #e2e8f0;
+            --bg-hover: #dce4ec;
+            --text-primary: #1a202c;
+            --text-secondary: #4a5568;
+            --text-muted: #a0aec0;
+            --text-accent: #1fa87a;
+            --border-color: #e2e8f0;
+            --shadow-color: rgba(0, 0, 0, 0.06);
+            --shadow-glow: rgba(43, 196, 138, 0.2);
+            --shadow-card: 0 4px 20px rgba(0, 0, 0, 0.06);
+            --shadow-card-hover: 0 8px 40px rgba(0, 0, 0, 0.12);
+            --glow-accent: 0 0 30px rgba(43, 196, 138, 0.08);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            font-size: var(--font-size);
+            transition: background var(--transition-slow), color var(--transition-slow);
+            overflow-x: hidden;
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--bg-secondary);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--accent);
+            border-radius: 10px;
+            transition: background var(--transition);
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--accent-dark);
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+        button {
+            cursor: pointer;
+            border: none;
+            outline: none;
+            font-family: inherit;
+            font-size: inherit;
+            background: none;
+        }
+        input,
+        select,
+        textarea {
+            font-family: inherit;
+            font-size: inherit;
+            outline: none;
+            border: none;
+            background: none;
+        }
+
+        /* ================================================================
+                   ANIMATIONS
+                   ================================================================ */
+        @keyframes fadeSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(30px) scale(0.98);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideInLeft {
+            from {
+                transform: translateX(-120%) scale(0.9);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0) scale(1);
+                opacity: 1;
+            }
+        }
+
+        @keyframes pulse {
+            0%,
+            100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.05);
+            }
+        }
+
+        @keyframes float {
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-8px);
+            }
+        }
+
+        @keyframes countUp {
+            from {
+                opacity: 0;
+                transform: scale(0.5);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        @keyframes modalSlideUp {
+            from {
+                transform: translateY(50px) scale(0.95);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0) scale(1);
+                opacity: 1;
+            }
+        }
+
+        @keyframes toastSlideIn {
+            from {
+                transform: translateX(-120%) scale(0.9);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0) scale(1);
+                opacity: 1;
+            }
+        }
+
+        @keyframes glowPulse {
+            0%,
+            100% {
+                box-shadow: 0 0 20px rgba(43, 196, 138, 0.1);
+            }
+            50% {
+                box-shadow: 0 0 40px rgba(43, 196, 138, 0.3);
+            }
+        }
+
+        @keyframes priceJump {
+            0% {
+                transform: scale(1);
+                color: var(--accent);
+            }
+            50% {
+                transform: scale(1.3);
+                color: var(--warning);
+            }
+            100% {
+                transform: scale(1);
+                color: var(--accent);
+            }
+        }
+
+        @keyframes cycleBadgePulse {
+            0%,
+            100% {
+                transform: scale(1);
+                opacity: 0.8;
+            }
+            50% {
+                transform: scale(1.1);
+                opacity: 1;
+            }
+        }
+
+        @keyframes timerPulse {
+            0%,
+            100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.5;
+            }
+        }
+
+        .page {
+            display: none;
+            animation: fadeSlideIn 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .page.active {
+            display: block;
+        }
+
+        /* ================================================================
+                   SIDEBAR
+                   ================================================================ */
+        .app-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            position: fixed;
+            top: 0;
+            right: 0;
+            width: var(--sidebar-width);
+            height: 100vh;
+            background: var(--bg-secondary);
+            border-left: 1px solid var(--border-color);
+            padding: 0;
+            overflow-y: auto;
+            z-index: 1000;
+            transition: transform var(--transition), background var(--transition-slow);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sidebar-brand {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 20px 22px 24px;
+            border-bottom: 1px solid var(--border-color);
+            background: var(--bg-card);
+            flex-shrink: 0;
+            position: relative;
+            overflow: hidden;
+        }
+        .sidebar-brand::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: var(--accent-gradient);
+            opacity: 0.5;
+        }
+
+        .sidebar-brand .brand-icon {
+            width: 46px;
+            height: 46px;
+            background: var(--accent-gradient);
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            color: #fff;
+            flex-shrink: 0;
+            box-shadow: 0 4px 16px rgba(43, 196, 138, 0.3);
+            animation: float 3s ease-in-out infinite;
+        }
+
+        .sidebar-brand .brand-name {
+            font-size: 22px;
+            font-weight: 800;
+            color: var(--text-primary);
+            letter-spacing: -0.5px;
+        }
+        .sidebar-brand .brand-name span {
+            color: var(--accent);
+            position: relative;
+        }
+        .sidebar-brand .brand-name span::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: var(--accent-gradient);
+            border-radius: 2px;
+        }
+        .sidebar-brand .brand-sub {
+            font-size: 11px;
+            color: var(--text-muted);
+            font-weight: 400;
+            display: block;
+            margin-top: -2px;
+        }
+
+        .sidebar-menu {
+            list-style: none;
+            padding: 16px 12px;
+            flex: 1;
+            overflow-y: auto;
+        }
+        .sidebar-menu .menu-label {
+            font-size: 10px;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            padding: 12px 16px 6px;
+            opacity: 0.5;
+        }
+        .sidebar-menu li {
+            margin-bottom: 2px;
+        }
+        .sidebar-menu li a {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 10px 16px;
+            border-radius: var(--radius-sm);
+            color: var(--text-secondary);
+            transition: all var(--transition);
+            font-weight: 500;
+            font-size: 14px;
+            position: relative;
+            overflow: hidden;
+        }
+        .sidebar-menu li a::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: var(--accent-gradient);
+            opacity: 0;
+            transition: opacity var(--transition);
+            border-radius: var(--radius-sm);
+        }
+        .sidebar-menu li a:hover::before {
+            opacity: 0.08;
+        }
+        .sidebar-menu li a i {
+            width: 22px;
+            text-align: center;
+            font-size: 17px;
+            flex-shrink: 0;
+            position: relative;
+            z-index: 1;
+        }
+        .sidebar-menu li a span {
+            position: relative;
+            z-index: 1;
+        }
+        .sidebar-menu li a:hover {
+            color: var(--text-primary);
+            transform: translateX(-4px);
+        }
+        .sidebar-menu li a.active {
+            background: var(--accent-gradient);
+            color: #fff;
+            box-shadow: 0 4px 20px rgba(43, 196, 138, 0.35);
+            transform: scale(1.02);
+        }
+        .sidebar-menu li a.active::before {
+            opacity: 1;
+        }
+        .sidebar-menu li a.active i {
+            color: #fff;
+        }
+        .sidebar-menu li a .badge {
+            margin-right: auto;
+            background: var(--danger);
+            color: #fff;
+            font-size: 10px;
+            padding: 1px 10px;
+            border-radius: var(--radius-pill);
+            font-weight: 700;
+            min-width: 20px;
+            text-align: center;
+            position: relative;
+            z-index: 1;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        .sidebar-footer {
+            padding: 16px 22px;
+            border-top: 1px solid var(--border-color);
+            font-size: 12px;
+            color: var(--text-muted);
+            text-align: center;
+            flex-shrink: 0;
+            background: var(--bg-secondary);
+        }
+        .sidebar-footer .version {
+            color: var(--accent);
+            font-weight: 600;
+        }
+
+        /* ================================================================
+                   MAIN CONTENT
+                   ================================================================ */
+        .main-content {
+            flex: 1;
+            margin-right: var(--sidebar-width);
+            padding: 0 32px 32px 32px;
+            min-height: 100vh;
+            transition: margin var(--transition), padding var(--transition);
+        }
+
+        /* ================================================================
+                   HEADER
+                   ================================================================ */
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px 0 18px;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 28px;
+            flex-wrap: wrap;
+            gap: 12px;
+            position: sticky;
+            top: 0;
+            background: var(--bg-primary);
+            z-index: 100;
+            transition: background var(--transition-slow), border var(--transition);
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .header-left .hamburger {
+            display: none;
+            font-size: 22px;
+            background: var(--bg-card);
+            color: var(--text-primary);
+            padding: 8px 14px;
+            border-radius: var(--radius-xs);
+            transition: all var(--transition);
+            border: 1px solid var(--border-color);
+        }
+        .header-left .hamburger:hover {
+            background: var(--bg-hover);
+            transform: scale(1.05);
+        }
+
+        .header-title {
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: -0.3px;
+            position: relative;
+        }
+        .header-title span {
+            color: var(--accent);
+            position: relative;
+        }
+        .header-title span::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: var(--accent-gradient);
+            border-radius: 3px;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .online-status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            color: var(--text-secondary);
+            background: var(--bg-card);
+            padding: 6px 14px 6px 18px;
+            border-radius: var(--radius-pill);
+            border: 1px solid var(--border-color);
+            transition: all var(--transition);
+        }
+        .online-status:hover {
+            border-color: var(--accent);
+        }
+        .online-status .dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            display: inline-block;
+            transition: background var(--transition);
+            position: relative;
+        }
+        .online-status .dot.online {
+            background: var(--accent);
+            box-shadow: 0 0 20px rgba(43, 196, 138, 0.5);
+            animation: glowPulse 2s ease-in-out infinite;
+        }
+        .online-status .dot.offline {
+            background: var(--warning);
+            box-shadow: 0 0 20px rgba(243, 156, 18, 0.4);
+        }
+
+        .header-btn {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            padding: 8px 16px;
+            border-radius: var(--radius-sm);
+            font-size: 16px;
+            transition: all var(--transition);
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .header-btn:hover {
+            background: var(--bg-hover);
+            border-color: var(--accent);
+            transform: translateY(-2px) scale(1.02);
+            box-shadow: var(--glow-accent);
+        }
+        .header-btn .notif-count {
+            background: var(--danger);
+            color: #fff;
+            font-size: 10px;
+            padding: 1px 9px;
+            border-radius: var(--radius-pill);
+            font-weight: 700;
+            position: absolute;
+            top: -6px;
+            right: -6px;
+            min-width: 20px;
+            text-align: center;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        /* ================================================================
+                   STATS GRID
+                   ================================================================ */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 16px;
+            margin-bottom: 28px;
+        }
+
+        .stat-card {
+            background: var(--bg-card);
+            border-radius: var(--radius-sm);
+            padding: 18px 20px;
+            box-shadow: var(--shadow-card);
+            transition: all var(--transition-bounce);
+            border: 1px solid var(--border-color);
+            position: relative;
+            overflow: hidden;
+            cursor: default;
+        }
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 4px;
+            height: 100%;
+            background: var(--accent-gradient);
+            border-radius: 0 4px 4px 0;
+            opacity: 0.6;
+            transition: all var(--transition);
+        }
+        .stat-card:hover {
+            transform: translateY(-6px) scale(1.02);
+            box-shadow: var(--shadow-card-hover);
+            border-color: var(--accent);
+        }
+        .stat-card:hover::before {
+            opacity: 1;
+            width: 6px;
+        }
+        .stat-card .stat-icon {
+            font-size: 22px;
+            color: var(--accent);
+            margin-bottom: 4px;
+            opacity: 0.8;
+            transition: all var(--transition);
+        }
+        .stat-card:hover .stat-icon {
+            transform: scale(1.1) rotate(-5deg);
+        }
+        .stat-card .stat-number {
+            font-size: 28px;
+            font-weight: 800;
+            color: var(--text-primary);
+            letter-spacing: -0.5px;
+            line-height: 1.2;
+            animation: countUp 0.6s ease;
+        }
+        .stat-card .stat-label {
+            font-size: 13px;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+        .stat-card .stat-sub {
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        /* ================================================================
+                   CARDS
+                   ================================================================ */
+        .card {
+            background: var(--bg-card);
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border-color);
+            padding: 22px 26px;
+            margin-bottom: 24px;
+            box-shadow: var(--shadow-card);
+            transition: all var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: var(--accent-gradient);
+            opacity: 0;
+            transition: opacity var(--transition);
+        }
+        .card:hover {
+            border-color: rgba(43, 196, 138, 0.2);
+            box-shadow: var(--shadow-card-hover);
+        }
+        .card:hover::before {
+            opacity: 0.6;
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+        .card-header h3 {
+            font-size: 18px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .card-header h3 i {
+            color: var(--accent);
+            font-size: 20px;
+            animation: float 3s ease-in-out infinite;
+        }
+        .card-header .card-actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        /* ================================================================
+                   TABLES
+                   ================================================================ */
+        .table-wrapper {
+            overflow-x: auto;
+            border-radius: var(--radius-xs);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+        table thead {
+            background: var(--bg-secondary);
+        }
+        table th {
+            text-align: right;
+            padding: 12px 14px;
+            border-bottom: 2px solid var(--border-color);
+            color: var(--text-secondary);
+            font-weight: 600;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            white-space: nowrap;
+        }
+        table td {
+            padding: 11px 14px;
+            border-bottom: 1px solid var(--border-color);
+            vertical-align: middle;
+            transition: background var(--transition);
+        }
+        table tbody tr {
+            transition: all var(--transition);
+        }
+        table tbody tr:hover td {
+            background: var(--bg-card-hover);
+        }
+        table tbody tr.row-blocked td {
+            background: rgba(231, 76, 94, 0.06);
+        }
+        table tbody tr.row-blocked td:first-child {
+            border-right: 3px solid var(--danger);
+        }
+        table tbody tr {
+            animation: fadeSlideIn 0.4s ease;
+        }
+
+        /* ================================================================
+                   CYCLE BADGE - نظام التضاعف
+                   ================================================================ */
+        .cycle-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-pill);
+            padding: 4px 14px;
+            font-size: 12px;
+            font-weight: 600;
+            transition: all var(--transition);
+            animation: cycleBadgePulse 3s ease-in-out infinite;
+            cursor: default;
+        }
+        .cycle-badge .cycle-icon {
+            color: var(--warning);
+            font-size: 13px;
+        }
+        .cycle-badge .cycle-number {
+            color: var(--accent);
+            font-weight: 700;
+        }
+        .cycle-badge .cycle-price {
+            color: var(--text-primary);
+            font-weight: 700;
+        }
+        .cycle-badge .cycle-detail {
+            font-size: 10px;
+            color: var(--text-muted);
+            margin-right: 4px;
+        }
+        .cycle-badge .cycle-hours {
+            font-size: 11px;
+            color: var(--text-secondary);
+            margin-right: 4px;
+        }
+        .cycle-badge .cycle-rule {
+            font-size: 10px;
+            color: var(--accent);
+            background: rgba(43, 196, 138, 0.15);
+            padding: 0 6px;
+            border-radius: 4px;
+        }
+        .cycle-badge.cycle-1 {
+            border-color: var(--accent);
+            background: rgba(43, 196, 138, 0.1);
+        }
+        .cycle-badge.cycle-2 {
+            border-color: var(--warning);
+            background: rgba(243, 156, 18, 0.1);
+        }
+        .cycle-badge.cycle-3 {
+            border-color: var(--danger);
+            background: rgba(231, 76, 94, 0.1);
+        }
+        .cycle-badge.cycle-4 {
+            border-color: var(--purple);
+            background: rgba(142, 68, 173, 0.1);
+        }
+        .cycle-badge .live-timer-badge {
+            font-size: 11px;
+            color: var(--warning);
+            animation: timerPulse 1.5s ease-in-out infinite;
+        }
+
+        /* ================================================================
+                   BADGES
+                   ================================================================ */
+        .badge-status {
+            display: inline-block;
+            padding: 3px 14px;
+            border-radius: var(--radius-pill);
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 0.2px;
+            transition: all var(--transition);
+        }
+        .badge-status.active {
+            background: var(--accent);
+            color: #fff;
+        }
+        .badge-status.inactive {
+            background: var(--text-muted);
+            color: #fff;
+        }
+        .badge-status.paid {
+            background: var(--accent);
+            color: #fff;
+        }
+        .badge-status.partial {
+            background: var(--warning);
+            color: #fff;
+        }
+        .badge-status.unpaid {
+            background: var(--danger);
+            color: #fff;
+        }
+        .badge-status.returned {
+            background: var(--info);
+            color: #fff;
+        }
+        .badge-status.with-client {
+            background: var(--warning);
+            color: #fff;
+        }
+        .badge-status.blocked {
+            background: var(--danger);
+            color: #fff;
+        }
+
+        /* ================================================================
+                   BUTTONS
+                   ================================================================ */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 8px 18px;
+            border-radius: var(--radius-xs);
+            font-weight: 600;
+            font-size: 13px;
+            transition: all var(--transition-bounce);
+            border: none;
+            cursor: pointer;
+            white-space: nowrap;
+            min-height: 38px;
+            position: relative;
+            overflow: hidden;
+        }
+        .btn::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: rgba(255, 255, 255, 0.1);
+            opacity: 0;
+            transition: opacity var(--transition);
+            border-radius: inherit;
+        }
+        .btn:hover::after {
+            opacity: 1;
+        }
+        .btn:active {
+            transform: scale(0.95);
+        }
+
+        .btn-primary {
+            background: var(--accent-gradient);
+            color: #fff;
+            box-shadow: 0 4px 16px rgba(43, 196, 138, 0.25);
+        }
+        .btn-primary:hover {
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 8px 32px rgba(43, 196, 138, 0.4);
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: #fff;
+            box-shadow: 0 4px 16px rgba(231, 76, 94, 0.25);
+        }
+        .btn-danger:hover {
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 8px 32px rgba(231, 76, 94, 0.4);
+        }
+
+        .btn-warning {
+            background: var(--warning);
+            color: #fff;
+            box-shadow: 0 4px 16px rgba(243, 156, 18, 0.25);
+        }
+        .btn-warning:hover {
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 8px 32px rgba(243, 156, 18, 0.4);
+        }
+
+        .btn-info {
+            background: var(--info);
+            color: #fff;
+            box-shadow: 0 4px 16px rgba(52, 152, 219, 0.25);
+        }
+        .btn-info:hover {
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 8px 32px rgba(52, 152, 219, 0.4);
+        }
+
+        .btn-success {
+            background: #27ae60;
+            color: #fff;
+            box-shadow: 0 4px 16px rgba(39, 174, 96, 0.25);
+        }
+        .btn-success:hover {
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 8px 32px rgba(39, 174, 96, 0.4);
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: var(--text-secondary);
+            border: 1px solid var(--border-color);
+        }
+        .btn-outline:hover {
+            background: var(--bg-hover);
+            color: var(--text-primary);
+            border-color: var(--accent);
+            transform: translateY(-2px);
+        }
+
+        .btn-sm {
+            padding: 4px 12px;
+            font-size: 12px;
+            min-height: 30px;
+        }
+        .btn-xs {
+            padding: 2px 10px;
+            font-size: 11px;
+            min-height: 26px;
+            border-radius: 6px;
+        }
+
+        /* ================================================================
+                   FORMS
+                   ================================================================ */
+        .form-group {
+            margin-bottom: 18px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            font-size: 13px;
+            color: var(--text-secondary);
+            letter-spacing: 0.2px;
+        }
+        .form-group label .required {
+            color: var(--danger);
+            margin-right: 2px;
+        }
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 10px 14px;
+            background: var(--bg-input);
+            border: 2px solid var(--border-color);
+            border-radius: var(--radius-xs);
+            color: var(--text-primary);
+            transition: all var(--transition);
+            font-size: 14px;
+        }
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            border-color: var(--accent);
+            background: var(--bg-input-focus);
+            box-shadow: 0 0 0 4px var(--shadow-glow);
+            transform: scale(1.01);
+        }
+        .form-group input::placeholder,
+        .form-group textarea::placeholder {
+            color: var(--text-muted);
+            opacity: 0.5;
+        }
+        .form-group textarea {
+            resize: vertical;
+            min-height: 60px;
+        }
+        .form-group .helper-text {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+        }
+        .form-row-3 {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 18px;
+        }
+
+        /* ================================================================
+                   MODAL
+                   ================================================================ */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(8px);
+            z-index: 2000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            animation: fadeIn 0.3s ease;
+        }
+        .modal-overlay.show {
+            display: flex;
+        }
+
+        .modal-box {
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            max-width: 660px;
+            width: 100%;
+            max-height: 92vh;
+            overflow-y: auto;
+            padding: 30px 34px;
+            box-shadow: 0 24px 80px rgba(0, 0, 0, 0.6);
+            border: 1px solid var(--border-color);
+            animation: modalSlideUp 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .modal-box.wide {
+            max-width: 820px;
+        }
+
+        .modal-box .modal-title {
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 22px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+        .modal-box .modal-title .close-modal {
+            background: var(--bg-input);
+            color: var(--text-secondary);
+            font-size: 18px;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all var(--transition);
+            border: 1px solid var(--border-color);
+        }
+        .modal-box .modal-title .close-modal:hover {
+            background: var(--danger);
+            color: #fff;
+            border-color: var(--danger);
+            transform: rotate(90deg) scale(1.1);
+        }
+        .modal-box .modal-actions {
+            display: flex;
+            gap: 12px;
+            justify-content: flex-end;
+            margin-top: 24px;
+            flex-wrap: wrap;
+        }
+
+        /* ================================================================
+                   TOAST
+                   ================================================================ */
+        .toast-container {
+            position: fixed;
+            bottom: 30px;
+            left: 30px;
+            z-index: 3000;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            max-width: 420px;
+            width: 100%;
+        }
+        .toast {
+            background: var(--bg-card);
+            border-right: 4px solid var(--accent);
+            padding: 14px 20px;
+            border-radius: var(--radius-sm);
+            box-shadow: 0 8px 40px rgba(0, 0, 0, 0.4);
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            animation: toastSlideIn 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 1px solid var(--border-color);
+            backdrop-filter: blur(10px);
+        }
+        .toast.error {
+            border-right-color: var(--danger);
+        }
+        .toast.warning {
+            border-right-color: var(--warning);
+        }
+        .toast.info {
+            border-right-color: var(--info);
+        }
+
+        .toast .toast-icon {
+            font-size: 22px;
+            color: var(--accent);
+            flex-shrink: 0;
+            animation: pulse 2s ease-in-out infinite;
+        }
+        .toast.error .toast-icon {
+            color: var(--danger);
+        }
+        .toast.warning .toast-icon {
+            color: var(--warning);
+        }
+        .toast.info .toast-icon {
+            color: var(--info);
+        }
+        .toast .toast-msg {
+            flex: 1;
+            font-size: 14px;
+            font-weight: 500;
+        }
+        .toast .toast-close {
+            background: none;
+            color: var(--text-muted);
+            font-size: 18px;
+            padding: 0 4px;
+            transition: color var(--transition);
+            flex-shrink: 0;
+        }
+        .toast .toast-close:hover {
+            color: var(--text-primary);
+            transform: rotate(90deg);
+        }
+
+        /* ================================================================
+                   CONTRACT DETAIL GRID
+                   ================================================================ */
+        .contract-detail-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px 24px;
+            background: var(--bg-secondary);
+            padding: 16px 20px;
+            border-radius: var(--radius-xs);
+            margin-bottom: 16px;
+        }
+        .contract-detail-grid .item {
+            display: flex;
+            justify-content: space-between;
+            padding: 6px 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .contract-detail-grid .item:last-child {
+            border-bottom: none;
+        }
+        .contract-detail-grid .label {
+            color: var(--text-secondary);
+            font-weight: 500;
+            font-size: 13px;
+        }
+        .contract-detail-grid .value {
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+        .contract-detail-grid .value.accent {
+            color: var(--accent);
+        }
+        .contract-detail-grid .value.warning {
+            color: var(--warning);
+        }
+        .contract-detail-grid .value.danger {
+            color: var(--danger);
+        }
+
+        /* ================================================================
+                   PRICING PREVIEW
+                   ================================================================ */
+        .pricing-preview-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 12px;
+        }
+        .pricing-preview-grid .pp-item {
+            background: var(--bg-secondary);
+            padding: 12px 16px;
+            border-radius: var(--radius-xs);
+            text-align: center;
+            border: 1px solid var(--border-color);
+            transition: all var(--transition-bounce);
+        }
+        .pricing-preview-grid .pp-item:hover {
+            border-color: var(--accent);
+            transform: translateY(-4px) scale(1.02);
+            box-shadow: var(--glow-accent);
+        }
+        .pricing-preview-grid .pp-item .pp-label {
+            font-size: 12px;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+        .pricing-preview-grid .pp-item .pp-value {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-top: 2px;
+        }
+        .pricing-preview-grid .pp-item .pp-value.accent {
+            color: var(--accent);
+        }
+        .pricing-preview-grid .pp-item .pp-value.warning {
+            color: var(--warning);
+        }
+
+        /* ================================================================
+                   PRICING HOURS - نظام التضاعف
+                   ================================================================ */
+        .pricing-hours {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 12px;
+        }
+        .pricing-hours .hour-pill {
+            background: var(--bg-secondary);
+            padding: 4px 14px;
+            border-radius: var(--radius-pill);
+            font-size: 13px;
+            border: 1px solid var(--border-color);
+            transition: all var(--transition-bounce);
+            cursor: default;
+        }
+        .pricing-hours .hour-pill:hover {
+            border-color: var(--accent);
+            background: var(--bg-hover);
+            transform: translateY(-2px) scale(1.05);
+        }
+        .pricing-hours .hour-pill .h-price {
+            color: var(--accent);
+            font-weight: 600;
+        }
+        .pricing-hours .hour-pill .h-cycle {
+            color: var(--text-muted);
+            font-size: 11px;
+        }
+        .pricing-hours .hour-pill .h-rule {
+            color: var(--warning);
+            font-size: 10px;
+            font-weight: 500;
+        }
+        .pricing-hours .hour-pill.active-hour {
+            border-color: var(--warning);
+            background: rgba(243, 156, 18, 0.15);
+            animation: priceJump 1s ease infinite;
+        }
+
+        /* Live Price Counter */
+        .live-price {
+            background: var(--bg-secondary);
+            border-radius: var(--radius-sm);
+            padding: 16px 20px;
+            margin-top: 14px;
+            border: 2px solid var(--accent);
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        .live-price::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: var(--accent-gradient);
+            opacity: 0.05;
+        }
+        .live-price .live-label {
+            font-size: 13px;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+        .live-price .live-amount {
+            font-size: 32px;
+            font-weight: 800;
+            color: var(--accent);
+            animation: countUp 0.6s ease;
+        }
+        .live-price .live-amount.warning {
+            color: var(--warning);
+        }
+        .live-price .live-amount.danger {
+            color: var(--danger);
+        }
+        .live-price .live-sub {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+        .live-price .live-timer {
+            font-size: 14px;
+            color: var(--text-secondary);
+            margin-top: 6px;
+        }
+        .live-price .live-timer span {
+            color: var(--warning);
+            font-weight: 700;
+        }
+        .live-price .live-cycle {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+        .live-price .live-cycle strong {
+            color: var(--accent);
+        }
+        .live-price .live-rule {
+            font-size: 12px;
+            color: var(--accent);
+            margin-top: 4px;
+            background: rgba(43, 196, 138, 0.1);
+            padding: 4px 12px;
+            border-radius: var(--radius-pill);
+            display: inline-block;
+        }
+
+        /* ================================================================
+                   EMPTY STATE
+                   ================================================================ */
+        .empty-state {
+            text-align: center;
+            padding: 48px 20px;
+            color: var(--text-muted);
+        }
+        .empty-state i {
+            font-size: 52px;
+            margin-bottom: 14px;
+            opacity: 0.3;
+            color: var(--text-secondary);
+            animation: float 3s ease-in-out infinite;
+        }
+        .empty-state p {
+            font-size: 16px;
+        }
+        .empty-state .sub {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        /* ================================================================
+                   PAGINATION
+                   ================================================================ */
+        .pagination {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 18px;
+            flex-wrap: wrap;
+        }
+        .pagination button {
+            background: var(--bg-input);
+            color: var(--text-secondary);
+            padding: 6px 14px;
+            border-radius: var(--radius-xs);
+            border: 1px solid var(--border-color);
+            transition: all var(--transition-bounce);
+            font-size: 13px;
+            font-weight: 500;
+        }
+        .pagination button:hover:not(:disabled) {
+            background: var(--bg-hover);
+            color: var(--text-primary);
+            border-color: var(--accent);
+            transform: translateY(-2px);
+        }
+        .pagination button.active {
+            background: var(--accent-gradient);
+            color: #fff;
+            border-color: var(--accent);
+            box-shadow: 0 4px 16px rgba(43, 196, 138, 0.3);
+        }
+        .pagination button:disabled {
+            opacity: 0.35;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+        .pagination .page-info {
+            color: var(--text-secondary);
+            font-size: 13px;
+            padding: 0 8px;
+        }
+
+        /* ================================================================
+                   CHART
+                   ================================================================ */
+        .chart-container {
+            max-height: 320px;
+            margin-top: 8px;
+            position: relative;
+        }
+
+        /* ================================================================
+                   DEBT / MAINTENANCE ITEMS
+                   ================================================================ */
+        .debt-item,
+        .maint-item {
+            background: var(--bg-secondary);
+            border-radius: var(--radius-xs);
+            padding: 14px 18px;
+            margin-bottom: 10px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid var(--border-color);
+            transition: all var(--transition-bounce);
+        }
+        .debt-item:hover,
+        .maint-item:hover {
+            border-color: var(--accent);
+            transform: translateX(-4px) scale(1.01);
+            box-shadow: var(--glow-accent);
+        }
+        .debt-item .debt-info,
+        .maint-item .maint-info {
+            flex: 1;
+            min-width: 200px;
+        }
+        .debt-item .debt-info .debt-name,
+        .maint-item .maint-info .maint-title {
+            font-weight: 600;
+            font-size: 15px;
+        }
+        .debt-item .debt-info .debt-detail,
+        .maint-item .maint-info .maint-desc {
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+        .debt-item .debt-actions,
+        .maint-item .maint-actions {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .status-badge {
+            padding: 2px 12px;
+            border-radius: var(--radius-pill);
+            font-size: 12px;
+            font-weight: 500;
+        }
+        .status-badge.pending {
+            background: var(--warning);
+            color: #fff;
+        }
+        .status-badge.in-progress {
+            background: var(--info);
+            color: #fff;
+        }
+        .status-badge.done {
+            background: var(--accent);
+            color: #fff;
+        }
+
+        /* ================================================================
+                   NOTIFICATION ITEMS
+                   ================================================================ */
+        .notif-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 14px;
+            border-bottom: 1px solid var(--border-color);
+            transition: all var(--transition);
+            border-radius: var(--radius-xs);
+        }
+        .notif-item:hover {
+            background: var(--bg-card-hover);
+            transform: scale(1.01);
+        }
+        .notif-item .notif-content {
+            flex: 1;
+        }
+        .notif-item .notif-content .notif-msg {
+            font-size: 14px;
+        }
+        .notif-item .notif-content .notif-time {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+        .notif-item .notif-type {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            flex-shrink: 0;
+            margin-left: 12px;
+            animation: pulse 2s ease-in-out infinite;
+        }
+        .notif-item .notif-type.success {
+            background: var(--accent);
+        }
+        .notif-item .notif-type.error {
+            background: var(--danger);
+        }
+        .notif-item .notif-type.warning {
+            background: var(--warning);
+        }
+        .notif-item .notif-type.info {
+            background: var(--info);
+        }
+
+        /* ================================================================
+                   RESPONSIVE
+                   ================================================================ */
+        @media (max-width: 1024px) {
+            .form-row-3 {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        @media (max-width: 992px) {
+            .sidebar {
+                transform: translateX(100%);
+            }
+            .sidebar.open {
+                transform: translateX(0);
+                box-shadow: 0 0 60px rgba(0, 0, 0, 0.6);
+            }
+            .main-content {
+                margin-right: 0;
+                padding: 0 16px 16px 16px;
+            }
+            .header-left .hamburger {
+                display: block;
+            }
+            .header-title {
+                font-size: 18px;
+            }
+            .stats-grid {
+                grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+            }
+            .form-row,
+            .form-row-3 {
+                grid-template-columns: 1fr;
+            }
+            .modal-box {
+                padding: 20px;
+                margin: 10px;
+            }
+            .contract-detail-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .stats-grid {
+                grid-template-columns: 1fr 1fr;
+                gap: 10px;
+            }
+            .stat-card .stat-number {
+                font-size: 20px;
+            }
+            .stat-card {
+                padding: 12px 14px;
+            }
+            .header-right .header-btn span {
+                display: none;
+            }
+            .header-right .header-btn {
+                padding: 8px 12px;
+            }
+            .online-status span:not(.dot) {
+                display: none;
+            }
+            .online-status {
+                padding: 6px 10px;
+            }
+            table {
+                font-size: 12px;
+            }
+            table th,
+            table td {
+                padding: 6px 8px;
+            }
+            .card {
+                padding: 14px 16px;
+            }
+            .toast-container {
+                left: 12px;
+                right: 12px;
+                max-width: 100%;
+            }
+            .modal-box {
+                padding: 16px;
+                margin: 6px;
+                max-height: 95vh;
+            }
+            .modal-box .modal-title {
+                font-size: 18px;
+            }
+            .pricing-preview-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+            .live-price .live-amount {
+                font-size: 24px;
+            }
+        }
+
+        @media (max-width: 400px) {
+            .stats-grid {
+                grid-template-columns: 1fr 1fr;
+                gap: 8px;
+            }
+            .stat-card .stat-number {
+                font-size: 17px;
+            }
+            .stat-card .stat-label {
+                font-size: 11px;
+            }
+            .header-title {
+                font-size: 15px;
+            }
+        }
+
+        /* ================================================================
+                   PRINT
+                   ================================================================ */
+        @media print {
+            .sidebar,
+            .header-btn,
+            .hamburger,
+            .btn:not(.btn-print) {
+                display: none !important;
+            }
+            .main-content {
+                margin: 0 !important;
+                padding: 10px !important;
+            }
+            .card {
+                break-inside: avoid;
+                box-shadow: none !important;
+                border: 1px solid #ccc !important;
+            }
+            .page {
+                display: block !important;
+            }
+            .page:not(.active) {
+                display: none !important;
+            }
+            .stats-grid {
+                break-inside: avoid;
+            }
+            table {
+                font-size: 10px;
+            }
+        }
+
+        /* ================================================================
+                   UTILITY
+                   ================================================================ */
+        .text-center {
+            text-align: center;
+        }
+        .text-muted {
+            color: var(--text-muted);
+        }
+        .text-accent {
+            color: var(--accent);
+        }
+        .text-danger {
+            color: var(--danger);
+        }
+        .text-warning {
+            color: var(--warning);
+        }
+        .mt-8 {
+            margin-top: 8px;
+        }
+        .mt-16 {
+            margin-top: 16px;
+        }
+        .mb-8 {
+            margin-bottom: 8px;
+        }
+        .mb-16 {
+            margin-bottom: 16px;
+        }
+        .flex {
+            display: flex;
+        }
+        .flex-center {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .gap-8 {
+            gap: 8px;
+        }
+        .gap-12 {
+            gap: 12px;
+        }
+        .w-full {
+            width: 100%;
+        }
+
+        .table-scroll {
+            max-height: 520px;
+            overflow-y: auto;
+        }
+        .table-scroll table thead {
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            background: var(--bg-secondary);
+        }
+
+        /* Money amount highlight */
+        .amount-total {
+            color: var(--accent);
+            font-weight: 700;
+        }
+        .amount-deposit {
+            color: var(--warning);
+            font-weight: 600;
+        }
+        .amount-remaining {
+            color: var(--danger);
+            font-weight: 700;
+        }
+
+        /* PC Time indicator */
+        .pc-time-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 11px;
+            color: var(--text-muted);
+            background: var(--bg-secondary);
+            padding: 2px 10px;
+            border-radius: var(--radius-pill);
+            border: 1px solid var(--border-color);
+        }
+        .pc-time-badge i {
+            color: var(--info);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        <!-- ===== SIDEBAR ===== -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-brand">
+                <div class="brand-icon"><i class="fas fa-tools"></i></div>
+                <div>
+                    <div class="brand-name" id="appNameDisplay">Rental<span>Pro</span> DZ</div>
+                    <span class="brand-sub">نظام إدارة الكراء</span>
+                </div>
+            </div>
+            <ul class="sidebar-menu">
+                <li class="menu-label">الرئيسية</li>
+                <li><a href="#" data-page="dashboard" class="active"><i class="fas fa-chart-pie"></i><span>لوحة التحكم</span></a></li>
+                <li><a href="#" data-page="contracts"><i class="fas fa-file-contract"></i><span>العقود</span></a></li>
+                <li><a href="#" data-page="new-contract"><i class="fas fa-plus-circle"></i><span>عقد جديد</span></a></li>
+
+                <li class="menu-label">الإدارة</li>
+                <li><a href="#" data-page="equipment"><i class="fas fa-cogs"></i><span>المعدات</span></a></li>
+                <li><a href="#" data-page="debts"><i class="fas fa-hand-holding-usd"></i><span>الديون</span></a></li>
+                <li><a href="#" data-page="blocked"><i class="fas fa-ban"></i><span>المحظورين</span></a></li>
+                <li><a href="#" data-page="maintenance"><i class="fas fa-wrench"></i><span>الصيانة</span></a></li>
+
+                <li class="menu-label">التقارير</li>
+                <li><a href="#" data-page="reports"><i class="fas fa-chart-bar"></i><span>التقارير</span></a></li>
+                <li><a href="#" data-page="notifications"><i class="fas fa-bell"></i><span>الإشعارات</span> <span class="badge" id="notifBadge">0</span></a></li>
+
+                <li class="menu-label">النظام</li>
+                <li><a href="#" data-page="backup"><i class="fas fa-database"></i><span>النسخ الاحتياطي</span></a></li>
+                <li><a href="#" data-page="settings"><i class="fas fa-cog"></i><span>الإعدادات</span></a></li>
+            </ul>
+            <div class="sidebar-footer">
+                <span class="version">v2.0</span> • <span id="footerDate"></span>
+                <div class="pc-time-badge" style="margin-top:4px;display:inline-flex;">
+                    <i class="fas fa-desktop"></i> توقيت الحاسوب
+                </div>
+            </div>
+        </aside>
+
+        <!-- ===== MAIN ===== -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="header">
+                <div class="header-left">
+                    <button class="hamburger" id="hamburger"><i class="fas fa-bars"></i></button>
+                    <div class="header-title" id="pageTitle">لوحة <span>التحكم</span></div>
+                </div>
+                <div class="header-right">
+                    <span class="online-status">
+                        <span class="dot online" id="statusDot"></span>
+                        <span id="statusText">متصل</span>
+                    </span>
+                    <span class="pc-time-badge">
+                        <i class="fas fa-clock"></i> <span id="pcTimeDisplay">--:--:--</span>
+                    </span>
+                    <button class="header-btn" id="themeToggle" title="تبديل الوضع">
+                        <i class="fas fa-moon"></i>
+                    </button>
+                    <button class="header-btn" id="notifToggle" title="الإشعارات">
+                        <i class="fas fa-bell"></i>
+                        <span class="notif-count" id="headerNotifCount">0</span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- ===== PAGES ===== -->
+
+            <!-- DASHBOARD -->
+            <section class="page active" id="page-dashboard">
+                <div class="stats-grid" id="statsGrid">
+                    <div class="stat-card"><div class="stat-icon"><i class="fas fa-users"></i></div><div class="stat-number" id="statClients">0</div><div class="stat-label">الزبائن</div></div>
+                    <div class="stat-card"><div class="stat-icon"><i class="fas fa-file-contract"></i></div><div class="stat-number" id="statContracts">0</div><div class="stat-label">العقود</div></div>
+                    <div class="stat-card"><div class="stat-icon"><i class="fas fa-ban"></i></div><div class="stat-number" id="statBlocked">0</div><div class="stat-label">محظورين</div></div>
+                    <div class="stat-card"><div class="stat-icon"><i class="fas fa-play"></i></div><div class="stat-number" id="statActive">0</div><div class="stat-label">إيجارات نشطة</div></div>
+                    <div class="stat-card"><div class="stat-icon"><i class="fas fa-clock"></i></div><div class="stat-number" id="statNotReturned">0</div><div class="stat-label">لم يُرجع</div></div>
+                    <div class="stat-card"><div class="stat-icon"><i class="fas fa-coins"></i></div><div class="stat-number" id="statRevenue">0</div><div class="stat-label">الإيرادات</div></div>
+                    <div class="stat-card"><div class="stat-icon"><i class="fas fa-credit-card"></i></div><div class="stat-number" id="statDebts">0</div><div class="stat-label">الديون</div></div>
+                    <div class="stat-card"><div class="stat-icon"><i class="fas fa-cogs"></i></div><div class="stat-number" id="statEquipment">0</div><div class="stat-label">المعدات</div></div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-clock"></i> آخر النشاطات</h3>
+                        <div class="card-actions">
+                            <span style="font-size:13px;color:var(--text-muted);" id="lastExportInfo">آخر تحديث: --</span>
+                        </div>
+                    </div>
+                    <div id="recentActivity" style="max-height:320px;overflow-y:auto;">
+                        <div class="empty-state"><i class="fas fa-inbox"></i><p>لا توجد نشاطات حديثة</p></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- CONTRACTS -->
+            <section class="page" id="page-contracts">
+                <div class="card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-list"></i> جميع العقود</h3>
+                        <div class="card-actions">
+                            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                                <input type="text" id="contractSearch" placeholder="🔍 بحث باسم أو هاتف..." style="padding:6px 14px;border-radius:var(--radius-xs);border:1px solid var(--border-color);background:var(--bg-input);color:var(--text-primary);width:200px;font-size:13px;transition:all var(--transition);" />
+                                <button class="btn btn-sm btn-outline" onclick="toggleContractFilter()"><i class="fas fa-filter"></i> <span id="filterLabel">الكل</span></button>
+                                <button class="btn btn-sm btn-primary" onclick="openNewContract()"><i class="fas fa-plus"></i> عقد جديد</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="table-wrapper table-scroll">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>رقم العقد</th>
+                                    <th>الزبون</th>
+                                    <th>الهاتف</th>
+                                    <th>المعدة</th>
+                                    <th>الكمية / التضاعف</th>
+                                    <th>الإجمالي</th>
+                                    <th>العربون</th>
+                                    <th>المتبقي</th>
+                                    <th>الحالة</th>
+                                    <th>إجراءات</th>
+                                </tr>
+                            </thead>
+                            <tbody id="contractsTableBody">
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="pagination" id="contractPagination"></div>
+                </div>
+            </section>
+
+            <!-- NEW CONTRACT -->
+            <section class="page" id="page-new-contract">
+                <div class="card">
+                    <div class="card-header"><h3><i class="fas fa-plus-circle"></i> إنشاء عقد جديد</h3></div>
+                    <form id="newContractForm" onsubmit="saveContract(event)">
+                        <div class="form-row">
+                            <div class="form-group"><label>اسم الزبون <span class="required">*</span></label><input type="text" id="ncClientName" placeholder="أدخل اسم الزبون" required /></div>
+                            <div class="form-group"><label>رقم الهاتف <span class="required">*</span></label><input type="text" id="ncClientPhone" placeholder="مثال: 0555123456" required /></div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group"><label>المعدة <span class="required">*</span></label><select id="ncEquipment" required></select></div>
+                            <div class="form-group"><label>الكمية <span class="required">*</span></label><input type="number" id="ncQuantity" value="1" min="1" required /></div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group"><label>نوع الكراء <span class="required">*</span></label>
+                                <select id="ncRentalType" required><option value="ساعة">ساعة</option><option value="يوم">يوم</option></select>
+                            </div>
+                            <div class="form-group"><label>نوع الهوية <span class="required">*</span></label>
+                                <select id="ncIdType" required><option value="بطاقة تعريف وطنية">بطاقة تعريف وطنية</option><option value="رخصة سياقة">رخصة سياقة</option></select>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group"><label>العربون (دج)</label><input type="number" id="ncDeposit" value="0" min="0" /></div>
+                            <div class="form-group"><label>ملاحظات</label>
+                                <textarea id="ncNotes" placeholder="أي ملاحظات إضافية..." rows="2"></textarea>
+                            </div>
+                        </div>
+                        <div class="modal-actions">
+                            <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> حفظ العقد</button>
+                            <button type="reset" class="btn btn-outline" onclick="resetNewContractForm()"><i class="fas fa-undo"></i> تفريغ</button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Pricing Preview with Live Counter -->
+                <div class="card">
+                    <div class="card-header"><h3><i class="fas fa-calculator"></i> تفاصيل التسعير المتوقع</h3></div>
+                    <div id="pricingPreview">
+                        <div class="empty-state"><i class="fas fa-calculator"></i><p>املأ بيانات العقد أعلاه لمعاينة التسعير</p></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- EQUIPMENT -->
+            <section class="page" id="page-equipment">
+                <div class="card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-cogs"></i> إدارة المعدات</h3>
+                        <div class="card-actions">
+                            <button class="btn btn-sm btn-primary" onclick="openAddEquipment()"><i class="fas fa-plus"></i> إضافة معدة</button>
+                        </div>
+                    </div>
+                    <div class="table-wrapper">
+                        <table>
+                            <thead><tr><th>#</th><th>الاسم</th><th>الكمية</th><th>متوفرة</th><th>مؤجرة</th><th>سعر/ساعة</th><th>سعر/يوم</th><th>إجراءات</th></tr></thead>
+                            <tbody id="equipmentTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- DEBTS -->
+            <section class="page" id="page-debts">
+                <div class="card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-hand-holding-usd"></i> الديون المستحقة</h3>
+                        <div class="card-actions">
+                            <button class="btn btn-sm btn-primary" onclick="openAddManualDebt()"><i class="fas fa-plus"></i> دين يدوي</button>
+                        </div>
+                    </div>
+                    <div id="debtsContainer"></div>
+                </div>
+            </section>
+
+            <!-- BLOCKED -->
+            <section class="page" id="page-blocked">
+                <div class="card">
+                    <div class="card-header"><h3><i class="fas fa-ban"></i> الزبائن المحظورين</h3></div>
+                    <div class="table-wrapper">
+                        <table>
+                            <thead><tr><th>الاسم</th><th>الهاتف</th><th>تاريخ الحظر</th><th>سبب الحظر</th><th>عدد العقود</th><th>إجراءات</th></tr></thead>
+                            <tbody id="blockedTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- MAINTENANCE -->
+            <section class="page" id="page-maintenance">
+                <div class="card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-wrench"></i> سجلات الصيانة</h3>
+                        <div class="card-actions">
+                            <button class="btn btn-sm btn-primary" onclick="openAddMaintenance()"><i class="fas fa-plus"></i> إضافة صيانة</button>
+                        </div>
+                    </div>
+                    <div id="maintenanceContainer"></div>
+                </div>
+            </section>
+
+            <!-- NOTIFICATIONS -->
+            <section class="page" id="page-notifications">
+                <div class="card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-bell"></i> سجل الإشعارات</h3>
+                        <div class="card-actions">
+                            <button class="btn btn-sm btn-danger" onclick="clearAllNotifications()"><i class="fas fa-trash"></i> مسح الكل</button>
+                        </div>
+                    </div>
+                    <div id="notificationsList"></div>
+                </div>
+            </section>
+
+            <!-- REPORTS -->
+            <section class="page" id="page-reports">
+                <div class="card">
+                    <div class="card-header"><h3><i class="fas fa-chart-bar"></i> أكثر المعدات كراءً</h3></div>
+                    <div class="chart-container"><canvas id="topEquipmentChart"></canvas></div>
+                </div>
+                <div class="card">
+                    <div class="card-header"><h3><i class="fas fa-table"></i> ملخص الإحصائيات</h3></div>
+                    <div id="reportsSummary" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;"></div>
+                </div>
+            </section>
+
+            <!-- BACKUP -->
+            <section class="page" id="page-backup">
+                <div class="card">
+                    <div class="card-header"><h3><i class="fas fa-database"></i> النسخ الاحتياطي</h3></div>
+                    <div style="display:flex;flex-wrap:wrap;gap:12px;margin-bottom:16px;">
+                        <button class="btn btn-primary" onclick="exportBackup()"><i class="fas fa-download"></i> تصدير JSON</button>
+                        <button class="btn btn-info" onclick="document.getElementById('importFileInput').click()"><i class="fas fa-upload"></i> استيراد JSON</button>
+                        <input type="file" id="importFileInput" accept=".json" style="display:none;" onchange="importBackup(event)" />
+                    </div>
+                    <div id="backupStatus" style="color:var(--text-secondary);font-size:14px;padding:12px;background:var(--bg-secondary);border-radius:var(--radius-xs);">
+                        <i class="fas fa-info-circle"></i> يتم تخزين البيانات محلياً في المتصفح
+                    </div>
+                </div>
+            </section>
+
+            <!-- SETTINGS -->
+            <section class="page" id="page-settings">
+                <div class="card">
+                    <div class="card-header"><h3><i class="fas fa-cog"></i> الإعدادات</h3></div>
+                    <form id="settingsForm" onsubmit="saveSettings(event)">
+                        <div class="form-group"><label>اسم البرنامج</label><input type="text" id="setAppName" /></div>
+                        <div class="form-row">
+                            <div class="form-group"><label>حجم الخط (px)</label><input type="number" id="setFontSize" min="12" max="24" /></div>
+                            <div class="form-group"><label>الوضع</label>
+                                <select id="setTheme"><option value="dark">داكن</option><option value="light">فاتح</option></select>
+                            </div>
+                        </div>
+                        <div class="modal-actions">
+                            <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> حفظ الإعدادات</button>
+                        </div>
+                    </form>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- ===== MODAL ===== -->
+    <div class="modal-overlay" id="modalOverlay" onclick="if(event.target===this)closeModal()">
+        <div class="modal-box" id="modalBox">
+            <div class="modal-title">
+                <span id="modalTitle">عنوان</span>
+                <button class="close-modal" onclick="closeModal()"><i class="fas fa-times"></i></button>
+            </div>
+            <div id="modalBody"></div>
+        </div>
+    </div>
+
+    <!-- ===== TOAST ===== -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- ================================================================
+    JAVASCRIPT
+    ================================================================ -->
+    <script>
+        // ================================================================
+        // 0. TIME HELPERS - وقت الحاسوب
+        // ================================================================
+        function getPCNow() {
+            return new Date();
+        }
+
+        function getPCLocale() {
+            const now = getPCNow();
+            return now.toLocaleString('ar-DZ');
+        }
+
+        function getPCDateLocale() {
+            const now = getPCNow();
+            return now.toLocaleDateString('ar-DZ');
+        }
+
+        function getPCTimeString() {
+            const now = getPCNow();
+            return now.toLocaleTimeString('ar-DZ', { hour12: false });
+        }
+
+        function getElapsedHoursPC(startDateISO) {
+            const start = new Date(startDateISO);
+            const now = getPCNow();
+            const diffMs = now - start;
+            return Math.max(1, Math.ceil(diffMs / (1000 * 60 * 60)));
+        }
+
+        // ================================================================
+        // 1. DATA LAYER
+        // ================================================================
+        const STORAGE_KEY = 'rentalpro_data_v18';
+
+        function defaultData() {
+            return {
+                equipment: [
+                    { id: 'eq1', name: 'حفارة صغيرة', quantity: 3, available: 2, rented: 1, pricePerHour: 200,
+                        pricePerDay: 4800 },
+                    { id: 'eq2', name: 'مولد كهربائي', quantity: 5, available: 4, rented: 1, pricePerHour: 100,
+                        pricePerDay: 2400 },
+                    { id: 'eq3', name: 'ضاغط هواء', quantity: 2, available: 2, rented: 0, pricePerHour: 180,
+                        pricePerDay: 4000 }
+                ],
+                contracts: [],
+                maintenance: [],
+                notifications: [],
+                blockedClients: [],
+                manualDebts: [],
+                settings: {
+                    appName: 'RentalPro DZ',
+                    fontSize: 16,
+                    theme: 'dark',
+                    lastExportDate: null
+                }
+            };
+        }
+
+        let data = loadData();
+
+        function loadData() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    const def = defaultData();
+                    for (let k in def) { if (!(k in parsed)) parsed[k] = def[k]; }
+                    for (let k in def.settings) { if (!(k in parsed.settings)) parsed.settings[k] = def.settings[k]; }
+                    return parsed;
+                }
+            } catch (e) { console.warn('Error loading data', e); }
+            return defaultData();
+        }
+
+        function saveData() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        }
+
+        // ================================================================
+        // 2. HELPERS
+        // ================================================================
+        function generateId() { return Date.now().toString(36) + Math.random().toString(36).substr(2, 5); }
+
+        function generateContractNumber() {
+            const year = new Date().getFullYear();
+            const count = data.contracts.length + 1;
+            return `CTR-${year}-${String(count).padStart(4, '0')}`;
+        }
+
+        function getEquipment(id) { return data.equipment.find(e => e.id === id); }
+
+        function isClientBlocked(phone) { return data.blockedClients.some(b => b.phone === phone); }
+
+        function getBlockedReason(phone) { const b = data.blockedClients.find(b => b.phone === phone); return b ? b.reason :
+                null; }
+
+        function updateEquipmentStock(equipId, rentedChange) {
+            const eq = getEquipment(equipId);
+            if (!eq) return;
+            eq.rented += rentedChange;
+            eq.available = eq.quantity - eq.rented;
+            if (eq.available < 0) eq.available = 0;
+        }
+
+        function addNotification(msg, type = 'info') {
+            data.notifications.unshift({
+                id: generateId(),
+                message: msg,
+                type: type,
+                time: getPCLocale()
+            });
+            if (data.notifications.length > 200) data.notifications = data.notifications.slice(0, 200);
+            saveData();
+            renderNotificationsBadge();
+        }
+
+        function showToast(msg, type = 'success') {
+            const container = document.getElementById('toastContainer');
+            const el = document.createElement('div');
+            el.className = `toast ${type}`;
+            const icons = { success: 'fa-check-circle', error: 'fa-exclamation-circle', warning: 'fa-exclamation-triangle',
+                info: 'fa-info-circle' };
+            el.innerHTML = `
+                    <span class="toast-icon"><i class="fas ${icons[type] || icons.info}"></i></span>
+                    <span class="toast-msg">${msg}</span>
+                    <button class="toast-close" onclick="this.parentElement.remove()"><i class="fas fa-times"></i></button>
+                `;
+            container.appendChild(el);
+            setTimeout(() => { if (el.parentElement) el.remove(); }, 5000);
+        }
+
+        function formatCurrency(amount) { return (amount || 0).toLocaleString() + ' دج'; }
+
+        function getClientContractCount(phone) { return data.contracts.filter(c => c.clientPhone === phone).length; }
+
+        // ================================================================
+        // 3. PRICING ENGINE - نظام التضاعف الصحيح
+        // المعادلة: Price = BasePrice × (2^(Hour-1))
+        // يتم استخدام BasePrice فقط في جميع العمليات الحسابية
+        // ================================================================
+        function calculatePrice(basePrice, hours, maxDailyPrice) {
+            if (hours <= 0) return { total: 0, details: [], cycles: 0 };
+
+            let total = 0;
+            let details = [];
+            let cycleCount = 0;
+            let remainingHours = hours;
+            let hourCounter = 1;
+
+            while (remainingHours > 0) {
+                cycleCount++;
+                let cycleTotal = 0;
+                let hourInCycle = 1;
+
+                while (remainingHours > 0) {
+                    // الصيغة الصحيحة: السعر = السعر الأساسي × (2^(عدد الساعات في الدورة - 1))
+                    const exponent = hourInCycle - 1;
+                    const hPrice = basePrice * Math.pow(2, exponent);
+                    
+                    // التحقق من حد اليوم
+                    if (cycleTotal + hPrice > maxDailyPrice && cycleTotal > 0) {
+                        break;
+                    }
+                    
+                    cycleTotal += hPrice;
+                    details.push({
+                        hour: hourCounter,
+                        price: hPrice,
+                        cycle: cycleCount,
+                        rule: `${basePrice} × 2^${exponent} = ${hPrice}`
+                    });
+                    remainingHours--;
+                    hourInCycle++;
+                    hourCounter++;
+                }
+                total += cycleTotal;
+            }
+
+            return {
+                total: total,
+                details: details,
+                cycles: cycleCount
+            };
+        }
+
+        // ================================================================
+        // 4. RENDER FUNCTIONS
+        // ================================================================
+        let updateInterval = null;
+        let clockInterval = null;
+
+        function renderAll() {
+            renderDashboard();
+            renderContracts();
+            renderEquipment();
+            renderBlocked();
+            renderDebts();
+            renderMaintenance();
+            renderNotifications();
+            renderNotificationsBadge();
+            renderSettings();
+            renderPricingPreview();
+            applyTheme();
+            applyFontSize();
+            updateAppName();
+            updateStatus();
+            renderTopEquipmentChart();
+            renderReportsSummary();
+            updateFooterDate();
+
+            if (updateInterval) clearInterval(updateInterval);
+            updateInterval = setInterval(() => {
+                renderContracts();
+                renderDashboard();
+                updatePCClock();
+            }, 30000);
+
+            if (clockInterval) clearInterval(clockInterval);
+            clockInterval = setInterval(updatePCClock, 1000);
+            updatePCClock();
+        }
+
+        // --- PC Clock ---
+        function updatePCClock() {
+            const el = document.getElementById('pcTimeDisplay');
+            if (el) {
+                el.textContent = getPCTimeString();
+            }
+        }
+
+        // --- Dashboard ---
+        function renderDashboard() {
+            const contracts = data.contracts;
+            const activeContracts = contracts.filter(c => c.status === 'نشط' && !c.returned);
+            const notReturned = contracts.filter(c => !c.returned);
+            const uniqueClients = new Set(contracts.map(c => c.clientPhone));
+            const totalRevenue = contracts.filter(c => c.returned).reduce((s, c) => s + (c.totalAmount || 0), 0);
+            const totalDebts = contracts.filter(c => !c.returned).reduce((s, c) => s + (c.remaining || 0), 0) +
+                data.manualDebts.reduce((s, d) => s + ((d.remaining !== undefined ? d.remaining : d.amount) || 0), 0);
+
+            document.getElementById('statClients').textContent = uniqueClients.size;
+            document.getElementById('statContracts').textContent = contracts.length;
+            document.getElementById('statBlocked').textContent = data.blockedClients.length;
+            document.getElementById('statActive').textContent = activeContracts.length;
+            document.getElementById('statNotReturned').textContent = notReturned.length;
+            document.getElementById('statRevenue').textContent = formatCurrency(totalRevenue);
+            document.getElementById('statDebts').textContent = formatCurrency(totalDebts);
+            document.getElementById('statEquipment').textContent = data.equipment.length;
+
+            const recent = data.notifications.slice(0, 15);
+            const container = document.getElementById('recentActivity');
+            if (recent.length === 0) {
+                container.innerHTML =
+                    `<div class="empty-state"><i class="fas fa-inbox"></i><p>لا توجد نشاطات حديثة</p></div>`;
+            } else {
+                container.innerHTML = recent.map(n =>
+                    `<div style="display:flex;justify-content:space-between;padding:8px 12px;border-bottom:1px solid var(--border-color);font-size:14px;transition:all var(--transition);border-radius:var(--radius-xs);">
+                            <span>${n.message}</span>
+                            <span style="color:var(--text-muted);font-size:12px;white-space:nowrap;">${n.time}</span>
+                        </div>`
+                ).join('');
+            }
+
+            const lastExp = data.settings.lastExportDate;
+            document.getElementById('lastExportInfo').textContent = lastExp ? `آخر تحديث: ${lastExp}` : 'آخر تحديث: --';
+        }
+
+        // --- Contracts ---
+        let contractPage = 1;
+        let contractFilter = 'all';
+        let contractSearchTerm = '';
+
+        function renderContracts() {
+            const search = document.getElementById('contractSearch').value.toLowerCase();
+            contractSearchTerm = search;
+            let filtered = data.contracts.filter(c => {
+                const match = c.clientName.toLowerCase().includes(search) || c.clientPhone.includes(search);
+                if (contractFilter === 'unreturned') return match && c.returned === false;
+                if (contractFilter === 'active') return match && c.status === 'نشط' && !c.returned;
+                return match;
+            });
+
+            filtered.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+
+            const perPage = 5;
+            const totalPages = Math.ceil(filtered.length / perPage) || 1;
+            if (contractPage > totalPages) contractPage = 1;
+            const start = (contractPage - 1) * perPage;
+            const pageItems = filtered.slice(start, start + perPage);
+
+            const tbody = document.getElementById('contractsTableBody');
+            if (pageItems.length === 0) {
+                tbody.innerHTML =
+                    `<tr><td colspan="10" class="empty-state"><i class="fas fa-inbox"></i> لا توجد عقود</td></tr>`;
+            } else {
+                tbody.innerHTML = pageItems.map(c => {
+                    const eq = getEquipment(c.equipmentId);
+                    const statusClass = c.returned ? 'returned' : 'with-client';
+                    const statusLabel = c.returned ? 'مرتجع' : 'مع الزبون';
+                    const paidClass = c.remaining <= 0 ? 'paid' : (c.deposit > 0 ? 'partial' : 'unpaid');
+                    const paidLabel = c.remaining <= 0 ? 'مدفوع بالكامل' : (c.deposit > 0 ? 'دفع عربون' : 'غير مدفوع');
+                    const isBlocked = isClientBlocked(c.clientPhone);
+
+                    let currentPrice = c.totalAmount || 0;
+                    let currentCycles = c.cycles || 0;
+                    let currentHours = 0;
+                    let cycleDisplay = '';
+
+                    if (!c.returned && eq) {
+                        const hours = getElapsedHoursPC(c.createdAt);
+                        currentHours = hours;
+                        const pricing = calculatePrice(eq.pricePerHour, hours, eq.pricePerDay);
+                        currentPrice = pricing.total * c.quantity;
+                        currentCycles = pricing.cycles;
+
+                        const cycleClass = currentCycles === 1 ? 'cycle-1' :
+                            (currentCycles === 2 ? 'cycle-2' :
+                                (currentCycles === 3 ? 'cycle-3' : 'cycle-4'));
+                        const priceDisplay = formatCurrency(currentPrice);
+
+                        cycleDisplay = `
+                                <span class="cycle-badge ${cycleClass}">
+                                    <span class="cycle-icon"><i class="fas fa-sync-alt"></i></span>
+                                    <span>دورة <span class="cycle-number">${currentCycles}</span></span>
+                                    <span class="cycle-detail">|</span>
+                                    <span class="cycle-price">${priceDisplay}</span>
+                                    <span class="cycle-detail">|</span>
+                                    <span class="cycle-hours">${hours} س</span>
+                                    <span class="cycle-rule">${eq.pricePerHour} × 2^${hours-1}</span>
+                                    <span class="live-timer-badge"><i class="fas fa-circle" style="font-size:8px;"></i></span>
+                                </span>
+                            `;
+                    } else {
+                        const cycleClass = (c.cycles || 1) === 1 ? 'cycle-1' :
+                            ((c.cycles || 1) === 2 ? 'cycle-2' :
+                                ((c.cycles || 1) === 3 ? 'cycle-3' : 'cycle-4'));
+                        const priceDisplay = formatCurrency(c.totalAmount || 0);
+                        const hoursDisplay = c.actualDuration || c.expectedDuration || 1;
+
+                        cycleDisplay = `
+                                <span class="cycle-badge ${cycleClass}">
+                                    <span class="cycle-icon"><i class="fas fa-check-circle"></i></span>
+                                    <span>دورة <span class="cycle-number">${c.cycles || 1}</span></span>
+                                    <span class="cycle-detail">|</span>
+                                    <span class="cycle-price">${priceDisplay}</span>
+                                    ${c.actualDuration ? `<span class="cycle-detail">|</span><span class="cycle-hours">${c.actualDuration} س</span>` : ''}
+                                    <span class="cycle-rule">${eq ? eq.pricePerHour : '--'} × 2^${hoursDisplay-1}</span>
+                                </span>
+                            `;
+                    }
+
+                    return `<tr class="${isBlocked ? 'row-blocked' : ''}">
+                            <td>
+                                <strong style="color:var(--accent);">${c.contractNumber}</strong>
+                            </td>
+                            <td>${c.clientName} ${isBlocked ? '<i class="fas fa-ban" style="color:var(--danger);" title="محظور"></i>' : ''}</td>
+                            <td>${c.clientPhone}</td>
+                            <td>${eq ? eq.name : 'غير موجود'}</td>
+                            <td style="min-width:200px;">
+                                <div style="display:flex;flex-direction:column;gap:4px;align-items:flex-start;">
+                                    <span style="font-weight:600;font-size:14px;">× ${c.quantity}</span>
+                                    ${cycleDisplay}
+                                </div>
+                            </td>
+                            <td class="amount-total">${formatCurrency(currentPrice)}</td>
+                            <td class="amount-deposit">${formatCurrency(c.deposit || 0)}</td>
+                            <td class="amount-remaining">${formatCurrency(c.remaining || 0)}</td>
+                            <td>
+                                <span class="badge-status ${statusClass}">${statusLabel}</span><br/>
+                                <span class="badge-status ${paidClass}" style="margin-top:4px;">${paidLabel}</span>
+                            </td>
+                            <td>
+                                <div style="display:flex;gap:4px;flex-wrap:wrap;">
+                                    ${!c.returned ? `<button class="btn btn-sm btn-primary" onclick="openReturnContract('${c.contractNumber}')" title="إرجاع"><i class="fas fa-undo"></i></button>` : ''}
+                                    ${isBlocked ? `<button class="btn btn-sm btn-warning" onclick="toggleBlock('${c.clientPhone}','${c.clientName}')" title="فك الحظر"><i class="fas fa-unlock"></i></button>` :
+                                    `<button class="btn btn-sm btn-danger" onclick="openBlockClient('${c.clientPhone}','${c.clientName}')" title="حظر"><i class="fas fa-ban"></i></button>`}
+                                    ${c.remaining > 0 ? `<button class="btn btn-sm btn-info" onclick="openPayDebt('${c.contractNumber}')" title="سداد"><i class="fas fa-hand-holding-usd"></i></button>` : ''}
+                                    <button class="btn btn-sm btn-danger" onclick="deleteContract('${c.contractNumber}')" title="حذف"><i class="fas fa-trash"></i></button>
+                                </div>
+                            </td>
+                        </tr>`;
+                }).join('');
+            }
+
+            const p = document.getElementById('contractPagination');
+            const filterLabel = document.getElementById('filterLabel');
+            filterLabel.textContent = contractFilter === 'all' ? 'الكل' : (contractFilter === 'unreturned' ? 'غير مرتجع' :
+                'نشطة');
+
+            p.innerHTML = `
+                    <button onclick="changeContractPage(-1)" ${contractPage<=1?'disabled':''}><i class="fas fa-chevron-right"></i></button>
+                    <span class="page-info">صفحة ${contractPage} من ${totalPages}</span>
+                    <button onclick="changeContractPage(1)" ${contractPage>=totalPages?'disabled':''}><i class="fas fa-chevron-left"></i></button>
+                    <span style="color:var(--text-muted);font-size:12px;margin-right:8px;">(${filtered.length} عقود)</span>
+                `;
+        }
+
+        function changeContractPage(delta) {
+            contractPage += delta;
+            renderContracts();
+        }
+
+        function toggleContractFilter() {
+            const filters = ['all', 'unreturned', 'active'];
+            const idx = filters.indexOf(contractFilter);
+            contractFilter = filters[(idx + 1) % filters.length];
+            contractPage = 1;
+            renderContracts();
+            const labels = { all: 'عرض الكل', unreturned: 'عرض غير المرتجعة', active: 'عرض النشطة' };
+            showToast(labels[contractFilter], 'info');
+        }
+
+        // --- Equipment ---
+        function renderEquipment() {
+            const tbody = document.getElementById('equipmentTableBody');
+            if (data.equipment.length === 0) {
+                tbody.innerHTML =
+                    `<tr><td colspan="8" class="empty-state"><i class="fas fa-inbox"></i> لا توجد معدات</td></tr>`;
+                return;
+            }
+            tbody.innerHTML = data.equipment.map((eq, i) => `
+                    <tr>
+                        <td>${i+1}</td>
+                        <td><strong>${eq.name}</strong></td>
+                        <td>${eq.quantity}</td>
+                        <td style="color:${eq.available > 0 ? 'var(--accent)' : 'var(--danger)'};">${eq.available}</td>
+                        <td>${eq.rented}</td>
+                        <td>${eq.pricePerHour} دج</td>
+                        <td>${eq.pricePerDay} دج</td>
+                        <td>
+                            <button class="btn btn-sm btn-info" onclick="openEditEquipment('${eq.id}')"><i class="fas fa-edit"></i></button>
+                            <button class="btn btn-sm btn-danger" onclick="deleteEquipment('${eq.id}')"><i class="fas fa-trash"></i></button>
+                        </td>
+                    </tr>
+                `).join('');
+        }
+
+        // --- Blocked ---
+        function renderBlocked() {
+            const tbody = document.getElementById('blockedTableBody');
+            if (data.blockedClients.length === 0) {
+                tbody.innerHTML =
+                    `<tr><td colspan="6" class="empty-state"><i class="fas fa-inbox"></i> لا يوجد زبائن محظورين</td></tr>`;
+                return;
+            }
+            tbody.innerHTML = data.blockedClients.map(b => {
+                const count = getClientContractCount(b.phone);
+                return `<tr>
+                        <td><strong>${b.name}</strong></td>
+                        <td>${b.phone}</td>
+                        <td>${b.date}</td>
+                        <td>${b.reason || '-'}</td>
+                        <td>${count}</td>
+                        <td>
+                            <button class="btn btn-sm btn-warning" onclick="toggleBlock('${b.phone}','${b.name}')"><i class="fas fa-unlock"></i> فك الحظر</button>
+                            <button class="btn btn-sm btn-danger" onclick="deleteClient('${b.phone}','${b.name}')"><i class="fas fa-user-slash"></i></button>
+                        </td>
+                    </tr>`;
+            }).join('');
+        }
+
+        // --- Debts ---
+        function renderDebts() {
+            const container = document.getElementById('debtsContainer');
+            const contractDebts = data.contracts.filter(c => c.remaining > 0 && !c.returned);
+            const manual = data.manualDebts || [];
+
+            if (contractDebts.length === 0 && manual.length === 0) {
+                container.innerHTML =
+                    `<div class="empty-state"><i class="fas fa-hand-holding-usd"></i><p>لا توجد ديون مستحقة</p></div>`;
+                return;
+            }
+
+            let html = '';
+            contractDebts.forEach(c => {
+                const eq = getEquipment(c.equipmentId);
+                html += `
+                        <div class="debt-item">
+                            <div class="debt-info">
+                                <div class="debt-name">${c.clientName}</div>
+                                <div class="debt-detail">${c.contractNumber} • ${eq ? eq.name : 'غير موجود'} × ${c.quantity} • <span class="amount-remaining">${formatCurrency(c.remaining)}</span></div>
+                            </div>
+                            <div class="debt-actions">
+                                <button class="btn btn-sm btn-primary" onclick="openPayDebt('${c.contractNumber}')"><i class="fas fa-hand-holding-usd"></i> سداد</button>
+                            </div>
+                        </div>
+                    `;
+            });
+
+            manual.forEach((d, idx) => {
+                const remaining = d.remaining !== undefined ? d.remaining : d.amount;
+                html += `
+                        <div class="debt-item">
+                            <div class="debt-info">
+                                <div class="debt-name">${d.clientName}</div>
+                                <div class="debt-detail">${d.description || 'دين يدوي'} • <span class="amount-remaining">${formatCurrency(remaining)}</span></div>
+                            </div>
+                            <div class="debt-actions">
+                                <button class="btn btn-sm btn-primary" onclick="openPayManualDebt(${idx})"><i class="fas fa-hand-holding-usd"></i> سداد</button>
+                                <button class="btn btn-sm btn-danger" onclick="deleteManualDebt(${idx})"><i class="fas fa-trash"></i></button>
+                            </div>
+                        </div>
+                    `;
+            });
+
+            container.innerHTML = html;
+        }
+
+        // --- Maintenance ---
+        function renderMaintenance() {
+            const container = document.getElementById('maintenanceContainer');
+            const records = data.maintenance || [];
+            if (records.length === 0) {
+                container.innerHTML =
+                    `<div class="empty-state"><i class="fas fa-wrench"></i><p>لا توجد سجلات صيانة</p></div>`;
+                return;
+            }
+            let html = '';
+            records.forEach((m, idx) => {
+                const eq = getEquipment(m.equipmentId);
+                const statusMap = { pending: 'قيد الانتظار', 'in-progress': 'جاري', done: 'منتهي' };
+                html += `
+                        <div class="maint-item">
+                            <div class="maint-info">
+                                <div class="maint-title">${eq ? eq.name : 'معدة غير موجودة'}</div>
+                                <div class="maint-desc">${m.description || '-'} • ${m.date}</div>
+                            </div>
+                            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                                <span class="status-badge ${m.status}">${statusMap[m.status] || m.status}</span>
+                                <div class="maint-actions">
+                                    <button class="btn btn-sm btn-info" onclick="openEditMaintenance(${idx})"><i class="fas fa-edit"></i></button>
+                                    <button class="btn btn-sm btn-danger" onclick="deleteMaintenance(${idx})"><i class="fas fa-trash"></i></button>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+            });
+            container.innerHTML = html;
+        }
+
+        // --- Notifications ---
+        function renderNotifications() {
+            const container = document.getElementById('notificationsList');
+            const list = data.notifications.slice(0, 100);
+            if (list.length === 0) {
+                container.innerHTML =
+                    `<div class="empty-state"><i class="fas fa-inbox"></i><p>لا توجد إشعارات</p></div>`;
+                return;
+            }
+            container.innerHTML = list.map((n, idx) => `
+                    <div class="notif-item">
+                        <span class="notif-type ${n.type}"></span>
+                        <div class="notif-content">
+                            <div class="notif-msg">${n.message}</div>
+                            <div class="notif-time">${n.time}</div>
+                        </div>
+                        <button class="btn btn-sm btn-danger" onclick="deleteNotification(${idx})" style="flex-shrink:0;"><i class="fas fa-times"></i></button>
+                    </div>
+                `).join('');
+        }
+
+        function renderNotificationsBadge() {
+            const count = data.notifications.length;
+            document.getElementById('notifBadge').textContent = count;
+            document.getElementById('headerNotifCount').textContent = count;
+        }
+
+        // --- Settings ---
+        function renderSettings() {
+            const s = data.settings;
+            document.getElementById('setAppName').value = s.appName || 'RentalPro DZ';
+            document.getElementById('setFontSize').value = s.fontSize || 16;
+            document.getElementById('setTheme').value = s.theme || 'dark';
+        }
+
+        // --- Pricing Preview with Live Counter ---
+        let liveInterval = null;
+
+        function renderPricingPreview() {
+            const container = document.getElementById('pricingPreview');
+            const eqSelect = document.getElementById('ncEquipment');
+            const qty = parseInt(document.getElementById('ncQuantity').value) || 1;
+            const selectedEq = eqSelect.value ? getEquipment(eqSelect.value) : null;
+
+            if (!selectedEq) {
+                if (liveInterval) { clearInterval(liveInterval);
+                    liveInterval = null; }
+                container.innerHTML =
+                    `<div class="empty-state"><i class="fas fa-calculator"></i><p>اختر معدة لمعاينة التسعير</p></div>`;
+                return;
+            }
+
+            // استخدام وقت افتراضي للمعاينة (1 ساعة)
+            const previewHours = 1;
+            const result = calculatePrice(selectedEq.pricePerHour, previewHours, selectedEq.pricePerDay);
+            const total = result.total * qty;
+            const deposit = parseFloat(document.getElementById('ncDeposit').value) || 0;
+            const remaining = total - deposit;
+
+            let hoursHtml = result.details.map(d => {
+                const isActive = d.hour <= previewHours;
+                return `<span class="hour-pill ${isActive ? 'active-hour' : ''}">
+                            س${d.hour}: <span class="h-price">${d.price} دج</span> 
+                            <span class="h-rule">(${selectedEq.pricePerHour} × 2^${d.hour-1})</span>
+                            ${d.cycle > 1 ? `<span class="h-cycle">| دورة ${d.cycle}</span>` : ''}
+                        </span>`;
+            }).join(' ');
+
+            let cycleDisplay = '';
+            if (result.cycles > 1) {
+                cycleDisplay =
+                    `<div style="margin-top:8px;font-size:13px;color:var(--text-secondary);">
+                            <i class="fas fa-sync-alt" style="color:var(--warning);"></i>
+                            عدد دورات التضاعف: <strong style="color:var(--accent);">${result.cycles}</strong>
+                            ${result.cycles === 2 ? '(تضاعف متقطع)' : result.cycles === 3 ? '(تضاعف متعدد)' : ''}
+                        </div>`;
+            } else {
+                cycleDisplay =
+                    `<div style="margin-top:8px;font-size:13px;color:var(--text-secondary);">
+                            <i class="fas fa-check-circle" style="color:var(--accent);"></i>
+                            دورة واحدة: تضاعف مستمر
+                        </div>`;
+            }
+
+            container.innerHTML = `
+                    <div class="pricing-preview-grid">
+                        <div class="pp-item"><div class="pp-label">المعدة</div><div class="pp-value">${selectedEq.name}</div></div>
+                        <div class="pp-item"><div class="pp-label">السعر الأساسي</div><div class="pp-value">${selectedEq.pricePerHour} دج</div></div>
+                        <div class="pp-item"><div class="pp-label">حد التضاعف (يوم)</div><div class="pp-value">${selectedEq.pricePerDay} دج</div></div>
+                        <div class="pp-item"><div class="pp-label">الكمية</div><div class="pp-value">${qty}</div></div>
+                        <div class="pp-item"><div class="pp-label">عدد الدورات</div><div class="pp-value">${result.cycles}</div></div>
+                        <div class="pp-item" style="grid-column:span 2;"><div class="pp-label">الإجمالي</div><div class="pp-value accent">${formatCurrency(total)}</div></div>
+                        <div class="pp-item"><div class="pp-label">العربون</div><div class="pp-value warning">${formatCurrency(deposit)}</div></div>
+                        <div class="pp-item"><div class="pp-label">المتبقي</div><div class="pp-value" style="color:${remaining > 0 ? 'var(--warning)' : 'var(--accent)'};">${formatCurrency(remaining > 0 ? remaining : 0)}</div></div>
+                    </div>
+                    ${cycleDisplay}
+
+                    <div class="live-price" id="livePriceDisplay">
+                        <div class="live-label">
+                            <i class="fas fa-clock" style="color:var(--warning);"></i>
+                            التضاعف: السعر = ${selectedEq.pricePerHour} × 2^(عدد الساعات - 1)
+                        </div>
+                        <div class="live-amount" id="liveAmount">${formatCurrency(selectedEq.pricePerHour)}</div>
+                        <div class="live-sub">السعر بعد <span id="liveHours">1</span> ساعة</div>
+                        <div class="live-cycle">
+                            الدورة الحالية: <strong id="liveCycle">1</strong> | 
+                            الإجمالي: <strong id="liveTotal">${formatCurrency(selectedEq.pricePerHour)}</strong>
+                        </div>
+                        <div class="live-rule">
+                            ${selectedEq.pricePerHour} × 2^<span id="liveRuleHours">0</span> = <span id="liveRuleResult">${selectedEq.pricePerHour}</span> دج
+                        </div>
+                        <div class="live-timer">
+                            <i class="fas fa-hourglass-half"></i>
+                            الوقت: <span id="liveRealTime">${getPCLocale()}</span>
+                        </div>
+                        <div style="margin-top:8px;font-size:12px;color:var(--text-muted);">
+                            التضاعف: ${selectedEq.pricePerHour} ← ${selectedEq.pricePerHour*2} ← ${selectedEq.pricePerHour*4} ← ${selectedEq.pricePerHour*8} ...
+                            حتى يصل إلى حد اليوم (${selectedEq.pricePerDay} دج) ثم يعيد الحساب
+                        </div>
+                    </div>
+
+                    ${result.details.length > 0 ? `
+                        <div style="margin-top:14px;">
+                            <div style="font-size:13px;color:var(--text-secondary);margin-bottom:6px;">تفاصيل التضاعف لكل ساعة:</div>
+                            <div class="pricing-hours">${hoursHtml}</div>
+                        </div>
+                    ` : ''}
+                `;
+
+            if (liveInterval) clearInterval(liveInterval);
+            let hours = 0;
+            const pricePerHour = selectedEq.pricePerHour;
+            const pricePerDay = selectedEq.pricePerDay;
+
+            liveInterval = setInterval(() => {
+                hours++;
+                const progResult = calculatePrice(pricePerHour, hours, pricePerDay);
+                const currentPrice = progResult.total;
+                const displayPrice = currentPrice * qty;
+
+                const liveAmount = document.getElementById('liveAmount');
+                const liveHoursEl = document.getElementById('liveHours');
+                const liveCycleEl = document.getElementById('liveCycle');
+                const liveTotalEl = document.getElementById('liveTotal');
+                const liveRealTime = document.getElementById('liveRealTime');
+                const liveRuleHours = document.getElementById('liveRuleHours');
+                const liveRuleResult = document.getElementById('liveRuleResult');
+
+                if (liveAmount) {
+                    liveAmount.textContent = formatCurrency(displayPrice);
+                    if (progResult.cycles > 2) {
+                        liveAmount.className = 'live-amount danger';
+                    } else if (progResult.cycles > 1) {
+                        liveAmount.className = 'live-amount warning';
+                    } else {
+                        liveAmount.className = 'live-amount';
+                    }
+                }
+                if (liveHoursEl) liveHoursEl.textContent = hours;
+                if (liveCycleEl) liveCycleEl.textContent = progResult.cycles;
+                if (liveTotalEl) liveTotalEl.textContent = formatCurrency(displayPrice);
+                if (liveRealTime) liveRealTime.textContent = getPCLocale();
+                if (liveRuleHours) liveRuleHours.textContent = hours - 1;
+                if (liveRuleResult) liveRuleResult.textContent = pricePerHour * Math.pow(2, hours - 1);
+
+                const hourPills = document.querySelectorAll('.hour-pill');
+                hourPills.forEach((pill, index) => {
+                    pill.classList.remove('active-hour');
+                    if (index === hours - 1 && hours <= hourPills.length) {
+                        pill.classList.add('active-hour');
+                    }
+                });
+            }, 2000);
+        }
+
+        // --- Top Equipment Chart ---
+        let chartInstance = null;
+
+        function renderTopEquipmentChart() {
+            const ctx = document.getElementById('topEquipmentChart').getContext('2d');
+            const counts = {};
+            data.contracts.forEach(c => {
+                counts[c.equipmentId] = (counts[c.equipmentId] || 0) + c.quantity;
+            });
+            const sorted = Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 6);
+            const labels = sorted.map(([id]) => { const eq = getEquipment(id); return eq ? eq.name : 'غير معروف'; });
+            const values = sorted.map(([, count]) => count);
+
+            if (chartInstance) chartInstance.destroy();
+
+            if (labels.length === 0) {
+                chartInstance = new Chart(ctx, {
+                    type: 'bar',
+                    data: { labels: ['لا توجد بيانات'], datasets: [{ label: 'عدد مرات الكراء', data: [0],
+                            backgroundColor: 'var(--text-muted)' }] },
+                    options: { responsive: true, maintainAspectRatio: false,
+                        plugins: { legend: { labels: { color: 'var(--text-secondary)' } } },
+                        scales: { y: { beginAtZero: true, ticks: { color: 'var(--text-secondary)', stepSize: 1 } },
+                            x: { ticks: { color: 'var(--text-secondary)' } } } }
+                });
+                return;
+            }
+
+            const colors = ['#2bc48a', '#3498db', '#f39c12', '#e74c5e', '#9b59b6', '#1abc9c'];
+            chartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'عدد مرات الكراء',
+                        data: values,
+                        backgroundColor: colors.slice(0, labels.length),
+                        borderRadius: 6,
+                        borderSkipped: false
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { labels: { color: 'var(--text-secondary)', font: { size: 13 } } }
+                    },
+                    scales: {
+                        y: { beginAtZero: true, ticks: { color: 'var(--text-secondary)', stepSize: 1,
+                                font: { size: 12 } } },
+                        x: { ticks: { color: 'var(--text-secondary)', font: { size: 12 } } }
+                    }
+                }
+            });
+        }
+
+        // --- Reports Summary ---
+        function renderReportsSummary() {
+            const container = document.getElementById('reportsSummary');
+            const totalContracts = data.contracts.length;
+            const activeContracts = data.contracts.filter(c => !c.returned).length;
+            const totalRevenue = data.contracts.filter(c => c.returned).reduce((s, c) => s + (c.totalAmount || 0), 0);
+            const totalDebts = data.contracts.filter(c => !c.returned).reduce((s, c) => s + (c.remaining || 0), 0) +
+                data.manualDebts.reduce((s, d) => s + ((d.remaining !== undefined ? d.remaining : d.amount) || 0), 0);
+
+            container.innerHTML = `
+                    <div class="stat-card"><div class="stat-number">${totalContracts}</div><div class="stat-label">إجمالي العقود</div></div>
+                    <div class="stat-card"><div class="stat-number">${activeContracts}</div><div class="stat-label">عقود نشطة</div></div>
+                    <div class="stat-card"><div class="stat-number" style="color:var(--accent);">${formatCurrency(totalRevenue)}</div><div class="stat-label">إجمالي الإيرادات</div></div>
+                    <div class="stat-card"><div class="stat-number" style="color:var(--warning);">${formatCurrency(totalDebts)}</div><div class="stat-label">إجمالي الديون</div></div>
+                    <div class="stat-card"><div class="stat-number">${data.equipment.length}</div><div class="stat-label">المعدات</div></div>
+                    <div class="stat-card"><div class="stat-number">${data.blockedClients.length}</div><div class="stat-label">محظورين</div></div>
+                `;
+        }
+
+        // --- Footer Date ---
+        function updateFooterDate() {
+            document.getElementById('footerDate').textContent = getPCDateLocale();
+        }
+
+        // ================================================================
+        // 5. THEME / UI HELPERS
+        // ================================================================
+        function applyTheme() {
+            const theme = data.settings.theme || 'dark';
+            document.documentElement.setAttribute('data-theme', theme);
+            const icon = document.querySelector('#themeToggle i');
+            if (icon) { icon.className = theme === 'dark' ? 'fas fa-sun' : 'fas fa-moon'; }
+        }
+
+        function applyFontSize() {
+            const size = data.settings.fontSize || 16;
+            document.documentElement.style.setProperty('--font-size', size + 'px');
+        }
+
+        function updateAppName() {
+            const name = data.settings.appName || 'RentalPro DZ';
+            document.getElementById('appNameDisplay').innerHTML = name;
+        }
+
+        function updateStatus() {
+            const online = navigator.onLine;
+            const dot = document.getElementById('statusDot');
+            const txt = document.getElementById('statusText');
+            dot.className = `dot ${online ? 'online' : 'offline'}`;
+            txt.textContent = online ? 'متصل' : 'غير متصل';
+        }
+
+        function resetNewContractForm() {
+            document.getElementById('newContractForm').reset();
+            document.getElementById('ncDeposit').value = 0;
+            document.getElementById('ncQuantity').value = 1;
+            if (liveInterval) { clearInterval(liveInterval);
+                liveInterval = null; }
+            populateEquipmentDropdown();
+            renderPricingPreview();
+        }
+
+        // ================================================================
+        // 6. MODALS
+        // ================================================================
+        function openModal(title, html, wide = false) {
+            document.getElementById('modalTitle').textContent = title;
+            document.getElementById('modalBody').innerHTML = html;
+            const box = document.getElementById('modalBox');
+            box.className = 'modal-box' + (wide ? ' wide' : '');
+            document.getElementById('modalOverlay').classList.add('show');
+        }
+
+        function closeModal() {
+            document.getElementById('modalOverlay').classList.remove('show');
+        }
+
+        // ================================================================
+        // 7. CONTRACT OPERATIONS
+        // ================================================================
+        function openNewContract() {
+            navigateTo('new-contract');
+            populateEquipmentDropdown();
+            renderPricingPreview();
+        }
+
+        function populateEquipmentDropdown() {
+            const sel = document.getElementById('ncEquipment');
+            sel.innerHTML = '<option value="">اختر معدة...</option>';
+            data.equipment.forEach(eq => {
+                const opt = document.createElement('option');
+                opt.value = eq.id;
+                opt.textContent = `${eq.name} (متوفرة: ${eq.available})`;
+                if (eq.available <= 0) opt.disabled = true;
+                sel.appendChild(opt);
+            });
+            ['ncEquipment', 'ncQuantity', 'ncDeposit'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.oninput = renderPricingPreview;
+            });
+            sel.onchange = renderPricingPreview;
+        }
+
+        function saveContract(e) {
+            e.preventDefault();
+            const name = document.getElementById('ncClientName').value.trim();
+            const phone = document.getElementById('ncClientPhone').value.trim();
+            const equipId = document.getElementById('ncEquipment').value;
+            const qty = parseInt(document.getElementById('ncQuantity').value) || 1;
+            const rentalType = document.getElementById('ncRentalType').value;
+            const idType = document.getElementById('ncIdType').value;
+            const deposit = parseFloat(document.getElementById('ncDeposit').value) || 0;
+            const notes = document.getElementById('ncNotes').value.trim() || '';
+
+            if (!name || !phone || !equipId) {
+                showToast('يرجى ملء جميع الحقول المطلوبة', 'error');
+                return;
+            }
+
+            const eq = getEquipment(equipId);
+            if (!eq) { showToast('المعدة غير موجودة', 'error'); return; }
+            if (eq.available < qty) { showToast(`الكمية المتوفرة: ${eq.available}، المطلوب: ${qty}`, 'error'); return; }
+
+            if (isClientBlocked(phone)) {
+                const reason = getBlockedReason(phone);
+                showToast(`الزبون ${name} محظور. السبب: ${reason || 'غير محدد'}`, 'error');
+                return;
+            }
+
+            // حساب السعر بناءً على الوقت الفعلي (ساعة واحدة افتراضياً عند الإنشاء)
+            const initialHours = 1;
+            const pricing = calculatePrice(eq.pricePerHour, initialHours, eq.pricePerDay);
+            
+            // التحقق من أن العربون لا يزيد عن الإجمالي
+            if (deposit > pricing.total * qty) {
+                showToast('العربون لا يمكن أن يكون أكبر من الإجمالي', 'error');
+                return;
+            }
+
+            const totalAmount = pricing.total * qty;
+            const remaining = totalAmount - deposit;
+
+            const pcNow = getPCNow();
+
+            const contract = {
+                contractNumber: generateContractNumber(),
+                clientName: name,
+                clientPhone: phone,
+                equipmentId: equipId,
+                quantity: qty,
+                rentalType: rentalType,
+                idType: idType,
+                deposit: deposit,
+                totalAmount: totalAmount,
+                remaining: remaining,
+                status: 'نشط',
+                returned: false,
+                createdAt: pcNow.toISOString(),
+                returnedAt: null,
+                expectedDuration: 1,
+                duration: 1,
+                pricingDetails: pricing.details,
+                cycleDetails: pricing.cycleDetails,
+                cycles: pricing.cycles,
+                notes: notes
+            };
+
+            data.contracts.push(contract);
+            updateEquipmentStock(equipId, qty);
+            addNotification(`عقد جديد: ${contract.contractNumber} - ${name} (${eq.name} × ${qty})`, 'success');
+            showToast(`تم إنشاء العقد ${contract.contractNumber} بنجاح`, 'success');
+            saveData();
+            renderAll();
+            resetNewContractForm();
+        }
+
+        // --- Return Contract ---
+        function openReturnContract(contractNumber) {
+            const contract = data.contracts.find(c => c.contractNumber === contractNumber);
+            if (!contract) { showToast('العقد غير موجود', 'error'); return; }
+            const eq = getEquipment(contract.equipmentId);
+            if (!eq) { showToast('المعدة غير موجودة', 'error'); return; }
+
+            const hoursDiff = getElapsedHoursPC(contract.createdAt);
+
+            const pricing = calculatePrice(eq.pricePerHour, hoursDiff, eq.pricePerDay);
+            const total = pricing.total * contract.quantity;
+            const remaining = total - contract.deposit;
+
+            let hoursBreakdown = pricing.details.map(d =>
+                `<span class="hour-pill">س${d.hour}: <span class="h-price">${d.price} دج</span> <span class="h-rule">(${eq.pricePerHour} × 2^${d.hour-1})</span> ${d.cycle > 1 ? `<span class="h-cycle">| دورة ${d.cycle}</span>` : ''}</span>`
+            ).join(' ');
+
+            const html = `
+                    <div class="contract-detail-grid">
+                        <div class="item"><span class="label">الزبون</span><span class="value">${contract.clientName}</span></div>
+                        <div class="item"><span class="label">الهاتف</span><span class="value">${contract.clientPhone}</span></div>
+                        <div class="item"><span class="label">المعدة</span><span class="value">${eq.name} × ${contract.quantity}</span></div>
+                        <div class="item"><span class="label">نوع الكراء</span><span class="value">${contract.rentalType}</span></div>
+                        <div class="item"><span class="label">بداية العقد</span><span class="value">${new Date(contract.createdAt).toLocaleString('ar-DZ')}</span></div>
+                        <div class="item"><span class="label">المدة الفعلية</span><span class="value warning">${hoursDiff} ساعة</span></div>
+                        <div class="item"><span class="label">عدد دورات التضاعف</span><span class="value">${pricing.cycles}</span></div>
+                        <div class="item"><span class="label">المبلغ الإجمالي</span><span class="value accent" style="font-size:20px;">${formatCurrency(total)}</span></div>
+                        <div class="item"><span class="label">العربون</span><span class="value warning">${formatCurrency(contract.deposit)}</span></div>
+                        <div class="item" style="grid-column:span 2;"><span class="label">المتبقي المستحق</span><span class="value ${remaining > 0 ? 'warning' : 'accent'}" style="font-size:18px;">${formatCurrency(remaining > 0 ? remaining : 0)}</span></div>
+                    </div>
+                    ${pricing.details.length > 0 ? `
+                        <div style="margin-bottom:16px;">
+                            <div style="font-size:13px;color:var(--text-secondary);margin-bottom:6px;">تفاصيل التضاعف لكل ساعة:</div>
+                            <div class="pricing-hours">${hoursBreakdown}</div>
+                        </div>
+                    ` : ''}
+                    <div class="modal-actions">
+                        <button class="btn btn-primary" onclick="confirmReturn('${contract.contractNumber}', ${total}, ${remaining})"><i class="fas fa-check"></i> تأكيد الإرجاع</button>
+                        <button class="btn btn-outline" onclick="closeModal()">إلغاء</button>
+                    </div>
+                `;
+            openModal(`🔄 إرجاع المعدة - ${contract.contractNumber}`, html, true);
+        }
+
+        function confirmReturn(contractNumber, finalTotal, remaining) {
+            const contract = data.contracts.find(c => c.contractNumber === contractNumber);
+            if (!contract) { showToast('العقد غير موجود', 'error'); return; }
+            const eq = getEquipment(contract.equipmentId);
+            if (!eq) { showToast('المعدة غير موجودة', 'error'); return; }
+
+            const hoursDiff = getElapsedHoursPC(contract.createdAt);
+
+            contract.returned = true;
+            contract.returnedAt = getPCNow().toISOString();
+            contract.totalAmount = finalTotal;
+            contract.remaining = remaining > 0 ? remaining : 0;
+            contract.status = remaining > 0 ? 'مرتجع بدين' : 'مرتجع';
+            contract.actualDuration = hoursDiff;
+
+            updateEquipmentStock(contract.equipmentId, -contract.quantity);
+            addNotification(`تم إرجاع ${eq.name} من ${contract.clientName} (${contract.contractNumber})`, 'success');
+            showToast(`تم إرجاع المعدة بنجاح. المتبقي: ${formatCurrency(remaining)}`, 'success');
+            saveData();
+            closeModal();
+            renderAll();
+        }
+
+        // --- Pay Debt ---
+        function openPayDebt(contractNumber) {
+            const contract = data.contracts.find(c => c.contractNumber === contractNumber);
+            if (!contract) { showToast('العقد غير موجود', 'error'); return; }
+
+            const html = `
+                    <div class="contract-detail-grid" style="grid-template-columns:1fr 1fr;">
+                        <div class="item"><span class="label">الزبون</span><span class="value">${contract.clientName}</span></div>
+                        <div class="item"><span class="label">رقم العقد</span><span class="value">${contract.contractNumber}</span></div>
+                        <div class="item" style="grid-column:span 2;"><span class="label">المبلغ المتبقي</span><span class="value warning" style="font-size:22px;">${formatCurrency(contract.remaining)}</span></div>
+                    </div>
+                    <div class="form-group">
+                        <label>مبلغ السداد (دج)</label>
+                        <input type="number" id="payAmount" value="${contract.remaining}" min="1" max="${contract.remaining}" style="font-size:18px;padding:12px 16px;" />
+                    </div>
+                    <div class="modal-actions">
+                        <button class="btn btn-primary" onclick="confirmPayDebt('${contract.contractNumber}')"><i class="fas fa-hand-holding-usd"></i> سداد</button>
+                        <button class="btn btn-outline" onclick="closeModal()">إلغاء</button>
+                    </div>
+                `;
+            openModal(`💰 سداد الدين - ${contract.contractNumber}`, html);
+        }
+
+        function confirmPayDebt(contractNumber) {
+            const contract = data.contracts.find(c => c.contractNumber === contractNumber);
+            if (!contract) { showToast('العقد غير موجود', 'error'); return; }
+            const amount = parseFloat(document.getElementById('payAmount').value) || 0;
+            if (amount <= 0 || amount > contract.remaining) {
+                showToast('مبلغ غير صحيح', 'error');
+                return;
+            }
+            contract.remaining -= amount;
+            if (contract.remaining < 0) contract.remaining = 0;
+            if (contract.remaining === 0 && contract.returned) {
+                contract.status = 'مرتجع مدفوع';
+            }
+            addNotification(`تم سداد ${formatCurrency(amount)} من عقد ${contract.contractNumber}`, 'success');
+            showToast(`تم سداد ${formatCurrency(amount)} بنجاح`, 'success');
+            saveData();
+            closeModal();
+            renderAll();
+        }
+
+        // --- Delete Contract ---
+        function deleteContract(contractNumber) {
+            if (!confirm(`هل أنت متأكد من حذف العقد ${contractNumber}؟`)) return;
+            const idx = data.contracts.findIndex(c => c.contractNumber === contractNumber);
+            if (idx === -1) { showToast('العقد غير موجود', 'error'); return; }
+            const c = data.contracts[idx];
+            if (!c.returned) {
+                updateEquipmentStock(c.equipmentId, -c.quantity);
+            }
+            data.contracts.splice(idx, 1);
+            addNotification(`تم حذف العقد ${contractNumber}`, 'warning');
+            showToast(`تم حذف العقد ${contractNumber}`, 'warning');
+            saveData();
+            renderAll();
+        }
+
+        // --- Block/Unblock ---
+        function openBlockClient(phone, name) {
+            const html = `
+                    <div class="form-group">
+                        <label>سبب الحظر</label>
+                        <input type="text" id="blockReason" placeholder="أدخل سبب الحظر..." style="width:100%;padding:10px 14px;border:2px solid var(--border-color);border-radius:var(--radius-xs);background:var(--bg-input);color:var(--text-primary);" />
+                    </div>
+                    <div class="modal-actions">
+                        <button class="btn btn-danger" onclick="confirmBlock('${phone}','${name}')"><i class="fas fa-ban"></i> حظر الزبون</button>
+                        <button class="btn btn-outline" onclick="closeModal()">إلغاء</button>
+                    </div>
+                `;
+            openModal(`🚫 حظر الزبون ${name}`, html);
+        }
+
+        function confirmBlock(phone, name) {
+            const reason = document.getElementById('blockReason').value.trim() || 'لم يحدد سبب';
+            if (data.blockedClients.some(b => b.phone === phone)) {
+                showToast('الزبون محظور بالفعل', 'warning');
+                closeModal();
+                return;
+            }
+            data.blockedClients.push({
+                phone: phone,
+                name: name,
+                reason: reason,
+                date: getPCLocale()
+            });
+            addNotification(`تم حظر الزبون ${name} (${phone})`, 'danger');
+            showToast(`تم حظر ${name}`, 'error');
+            saveData();
+            closeModal();
+            renderAll();
+        }
+
+        function toggleBlock(phone, name) {
+            const idx = data.blockedClients.findIndex(b => b.phone === phone);
+            if (idx === -1) {
+                openBlockClient(phone, name);
+                return;
+            }
+            if (!confirm(`هل أنت متأكد من فك حظر ${name}؟`)) return;
+            data.blockedClients.splice(idx, 1);
+            addNotification(`تم فك حظر الزبون ${name}`, 'info');
+            showToast(`تم فك حظر ${name}`, 'info');
+            saveData();
+            renderAll();
+        }
+
+        function deleteClient(phone, name) {
+            if (!confirm(`هل أنت متأكد من حذف الزبون ${name} وجميع عقوده؟ هذا الإجراء لا يمكن التراجع عنه.`)) return;
+            data.blockedClients = data.blockedClients.filter(b => b.phone !== phone);
+            const toRemove = data.contracts.filter(c => c.clientPhone === phone);
+            toRemove.forEach(c => {
+                if (!c.returned) updateEquipmentStock(c.equipmentId, -c.quantity);
+            });
+            data.contracts = data.contracts.filter(c => c.clientPhone !== phone);
+            data.manualDebts = data.manualDebts.filter(d => d.phone !== phone);
+            addNotification(`تم حذف الزبون ${name} وجميع عقوده`, 'danger');
+            showToast(`تم حذف ${name} وجميع عقوده`, 'error');
+            saveData();
+            renderAll();
+        }
+
+        // ================================================================
+        // 8. EQUIPMENT OPERATIONS
+        // ================================================================
+        function openAddEquipment() {
+            const html = `
+                    <div class="form-group"><label>اسم المعدة <span class="required">*</span></label><input type="text" id="eqName" placeholder="أدخل اسم المعدة" required /></div>
+                    <div class="form-row">
+                        <div class="form-group"><label>الكمية <span class="required">*</span></label><input type="number" id="eqQty" value="1" min="1" required /></div>
+                        <div class="form-group"><label>سعر/ساعة (دج) <span class="required">*</span></label><input type="number" id="eqPriceH" value="100" min="1" required /></div>
+                    </div>
+                    <div class="form-group"><label>سعر/يوم (دج) - حد التضاعف <span class="required">*</span></label><input type="number" id="eqPriceD" value="2400" min="1" required /></div>
+                    <div class="modal-actions">
+                        <button class="btn btn-primary" onclick="saveEquipment()"><i class="fas fa-save"></i> إضافة</button>
+                        <button class="btn btn-outline" onclick="closeModal()">إلغاء</button>
+                    </div>
+                `;
+            openModal('➕ إضافة معدة جديدة', html);
+        }
+
+        function saveEquipment(editId = null) {
+            const name = document.getElementById('eqName').value.trim();
+            const qty = parseInt(document.getElementById('eqQty').value) || 1;
+            const priceH = parseFloat(document.getElementById('eqPriceH').value) || 0;
+            const priceD = parseFloat(document.getElementById('eqPriceD').value) || 0;
+
+            if (!name || qty < 1 || priceH <= 0 || priceD <= 0) {
+                showToast('يرجى ملء جميع الحقول بشكل صحيح', 'error');
+                return;
+            }
+
+            if (editId) {
+                const eq = getEquipment(editId);
+                if (!eq) { showToast('المعدة غير موجودة', 'error'); return; }
+                const diff = qty - eq.quantity;
+                eq.quantity = qty;
+                eq.available += diff;
+                if (eq.available < 0) eq.available = 0;
+                eq.pricePerHour = priceH;
+                eq.pricePerDay = priceD;
+                eq.name = name;
+                addNotification(`تم تعديل المعدة ${name}`, 'info');
+                showToast(`تم تعديل ${name}`, 'success');
+            } else {
+                const newEq = {
+                    id: generateId(),
+                    name: name,
+                    quantity: qty,
+                    available: qty,
+                    rented: 0,
+                    pricePerHour: priceH,
+                    pricePerDay: priceD
+                };
+                data.equipment.push(newEq);
+                addNotification(`تم إضافة معدة جديدة: ${name}`, 'success');
+                showToast(`تم إضافة ${name}`, 'success');
+            }
+            saveData();
+            closeModal();
+            renderAll();
+            populateEquipmentDropdown();
+        }
+
+        function openEditEquipment(id) {
+            const eq = getEquipment(id);
+            if (!eq) { showToast('المعدة غير موجودة', 'error'); return; }
+            const html = `
+                    <div class="form-group"><label>اسم المعدة <span class="required">*</span></label><input type="text" id="eqName" value="${eq.name}" required /></div>
+                    <div class="form-row">
+                        <div class="form-group"><label>الكمية <span class="required">*</span></label><input type="number" id="eqQty" value="${eq.quantity}" min="1" required /></div>
+                        <div class="form-group"><label>سعر/ساعة (دج) <span class="required">*</span></label><input type="number" id="eqPriceH" value="${eq.pricePerHour}" min="1" required /></div>
+                    </div>
+                    <div class="form-group"><label>سعر/يوم (دج) - حد التضاعف <span class="required">*</span></label><input type="number" id="eqPriceD" value="${eq.pricePerDay}" min="1" required /></div>
+                    <div class="modal-actions">
+                        <button class="btn btn-primary" onclick="saveEquipment('${id}')"><i class="fas fa-save"></i> حفظ</button>
+                        <button class="btn btn-outline" onclick="closeModal()">إلغاء</button>
+                    </div>
+                `;
+            openModal(`✏️ تعديل المعدة: ${eq.name}`, html);
+        }
+
+        function deleteEquipment(id) {
+            const eq = getEquipment(id);
+            if (!eq) { showToast('المعدة غير موجودة', 'error'); return; }
+            if (eq.rented > 0) {
+                showToast(`لا يمكن حذف المعدة لأنها مؤجرة (${eq.rented})`, 'error');
+                return;
+            }
+            if (!confirm(`هل أنت متأكد من حذف المعدة ${eq.name}؟`)) return;
+            data.equipment = data.equipment.filter(e => e.id !== id);
+            addNotification(`تم حذف المعدة ${eq.name}`, 'warning');
+            showToast(`تم حذف ${eq.name}`, 'warning');
+            saveData();
+            renderAll();
+            populateEquipmentDropdown();
+        }
+
+        // ================================================================
+        // 9. MANUAL DEBTS
+        // ================================================================
+        function openAddManualDebt() {
+            const html = `
+                    <div class="form-group"><label>اسم العميل <span class="required">*</span></label><input type="text" id="mdName" placeholder="أدخل اسم العميل" required /></div>
+                    <div class="form-group"><label>رقم الهاتف <span class="required">*</span></label><input type="text" id="mdPhone" placeholder="أدخل رقم الهاتف" required /></div>
+                    <div class="form-group"><label>المبلغ (دج) <span class="required">*</span></label><input type="number" id="mdAmount" min="1" placeholder="أدخل المبلغ" required /></div>
+                    <div class="form-group"><label>الوصف</label><input type="text" id="mdDesc" placeholder="وصف الدين..." /></div>
+                    <div class="modal-actions">
+                        <button class="btn btn-primary" onclick="saveManualDebt()"><i class="fas fa-save"></i> إضافة</button>
+                        <button class="btn btn-outline" onclick="closeModal()">إلغاء</button>
+                    </div>
+                `;
+            openModal('➕ إضافة دين يدوي', html);
+        }
+
+        function saveManualDebt() {
+            const name = document.getElementById('mdName').value.trim();
+            const phone = document.getElementById('mdPhone').value.trim();
+            const amount = parseFloat(document.getElementById('mdAmount').value) || 0;
+            const desc = document.getElementById('mdDesc').value.trim() || 'دين يدوي';
+
+            if (!name || !phone || amount <= 0) {
+                showToast('يرجى ملء جميع الحقول بشكل صحيح', 'error');
+                return;
+            }
+
+            data.manualDebts.push({
+                clientName: name,
+                phone: phone,
+                amount: amount,
+                remaining: amount,
+                description: desc,
+                date: getPCLocale()
+            });
+            addNotification(`تم إضافة دين يدوي: ${name} - ${formatCurrency(amount)}`, 'info');
+            showToast(`تم إضافة الدين لـ ${name}`, 'success');
+            saveData();
+            closeModal();
+            renderAll();
+        }
+
+        function openPayManualDebt(idx) {
+            const debt = data.manualDebts[idx];
+            if (!debt) { showToast('الدين غير موجود', 'error'); return; }
+            const remaining = debt.remaining !== undefined ? debt.remaining : debt.amount;
+            const html = `
+                    <div class="contract-detail-grid" style="grid-template-columns:1fr 1fr;">
+                        <div class="item"><span class="label">العميل</span><span class="value">${debt.clientName}</span></div>
+                        <div class="item"><span class="label">الوصف</span><span class="value">${debt.description || 'دين يدوي'}</span></div>
+                        <div class="item" style="grid-column:span 2;"><span class="label">المبلغ المتبقي</span><span class="value warning" style="font-size:22px;">${formatCurrency(remaining)}</span></div>
+                    </div>
+                    <div class="form-group">
+                        <label>مبلغ السداد (دج)</label>
+                        <input type="number" id="payManualAmount" value="${remaining}" min="1" max="${remaining}" style="font-size:18px;padding:12px 16px;" />
+                    </div>
+                    <div class="modal-actions">
+                        <button class="btn btn-primary" onclick="confirmPayManualDebt(${idx})"><i class="fas fa-hand-holding-usd"></i> سداد</button>
+                        <button class="btn btn-outline" onclick="closeModal()">إلغاء</button>
+                    </div>
+                `;
+            openModal(`💰 سداد دين يدوي - ${debt.clientName}`, html);
+        }
+
+        function confirmPayManualDebt(idx) {
+            const debt = data.manualDebts[idx];
+            if (!debt) { showToast('الدين غير موجود', 'error'); return; }
+            const amount = parseFloat(document.getElementById('payManualAmount').value) || 0;
+            const remaining = debt.remaining !== undefined ? debt.remaining : debt.amount;
+            if (amount <= 0 || amount > remaining) {
+                showToast('مبلغ غير صحيح', 'error');
+                return;
+            }
+            debt.remaining = remaining - amount;
+            if (debt.remaining < 0) debt.remaining = 0;
+            addNotification(`تم سداد ${formatCurrency(amount)} من دين يدوي لـ ${debt.clientName}`, 'success');
+            showToast(`تم سداد ${formatCurrency(amount)}`, 'success');
+            saveData();
+            closeModal();
+            renderAll();
+        }
+
+        function deleteManualDebt(idx) {
+            if (!confirm('هل أنت متأكد من حذف هذا الدين اليدوي؟')) return;
+            data.manualDebts.splice(idx, 1);
+            addNotification('تم حذف دين يدوي', 'warning');
+            showToast('تم حذف الدين', 'warning');
+            saveData();
+            renderAll();
+        }
+
+        // ================================================================
+        // 10. MAINTENANCE
+        // ================================================================
+        function openAddMaintenance() {
+            const eqOptions = data.equipment.map(e =>
+                `<option value="${e.id}">${e.name}</option>`
+            ).join('');
+            const html = `
+                    <div class="form-group"><label>المعدة <span class="required">*</span></label>
+                        <select id="maintEq">${eqOptions}</select>
+                    </div>
+                    <div class="form-group"><label>الوصف <span class="required">*</span></label>
+                        <textarea id="maintDesc" placeholder="وصف الصيانة..." rows="3" required></textarea>
+                    </div>
+                    <div class="form-group"><label>الحالة</label>
+                        <select id="maintStatus">
+                            <option value="pending">قيد الانتظار</option>
+                            <option value="in-progress">جاري</option>
+                            <option value="done">منتهي</option>
+                        </select>
+                    </div>
+                    <div class="modal-actions">
+                        <button class="btn btn-primary" onclick="saveMaintenance()"><i class="fas fa-save"></i> إضافة</button>
+                        <button class="btn btn-outline" onclick="closeModal()">إلغاء</button>
+                    </div>
+                `;
+            openModal('🔧 إضافة سجل صيانة', html);
+        }
+
+        function saveMaintenance(editIdx = null) {
+            const equipId = document.getElementById('maintEq').value;
+            const desc = document.getElementById('maintDesc').value.trim();
+            const status = document.getElementById('maintStatus').value;
+
+            if (!equipId || !desc) {
+                showToast('يرجى ملء جميع الحقول', 'error');
+                return;
+            }
+
+            if (editIdx !== null) {
+                const record = data.maintenance[editIdx];
+                if (record) {
+                    record.equipmentId = equipId;
+                    record.description = desc;
+                    record.status = status;
+                    addNotification('تم تحديث سجل الصيانة', 'info');
+                    showToast('تم تحديث الصيانة', 'success');
+                }
+            } else {
+                data.maintenance.push({
+                    equipmentId: equipId,
+                    description: desc,
+                    status: status,
+                    date: getPCLocale()
+                });
+                const eq = getEquipment(equipId);
+                addNotification(`تم إضافة سجل صيانة لـ ${eq ? eq.name : 'معدة'}`, 'info');
+                showToast('تم إضافة سجل الصيانة', 'success');
+            }
+            saveData();
+            closeModal();
+            renderAll();
+        }
+
+        function openEditMaintenance(idx) {
+            const record = data.maintenance[idx];
+            if (!record) { showToast('السجل غير موجود', 'error'); return; }
+            const eqOptions = data.equipment.map(e =>
+                `<option value="${e.id}" ${e.id===record.equipmentId?'selected':''}>${e.name}</option>`
+            ).join('');
+            const html = `
+                    <div class="form-group"><label>المعدة <span class="required">*</span></label>
+                        <select id="maintEq">${eqOptions}</select>
+                    </div>
+                    <div class="form-group"><label>الوصف <span class="required">*</span></label>
+                        <textarea id="maintDesc" rows="3" required>${record.description || ''}</textarea>
+                    </div>
+                    <div class="form-group"><label>الحالة</label>
+                        <select id="maintStatus">
+                            <option value="pending" ${record.status==='pending'?'selected':''}>قيد الانتظار</option>
+                            <option value="in-progress" ${record.status==='in-progress'?'selected':''}>جاري</option>
+                            <option value="done" ${record.status==='done'?'selected':''}>منتهي</option>
+                        </select>
+                    </div>
+                    <div class="modal-actions">
+                        <button class="btn btn-primary" onclick="saveMaintenance(${idx})"><i class="fas fa-save"></i> حفظ</button>
+                        <button class="btn btn-outline" onclick="closeModal()">إلغاء</button>
+                    </div>
+                `;
+            openModal('✏️ تعديل سجل الصيانة', html);
+        }
+
+        function deleteMaintenance(idx) {
+            if (!confirm('هل أنت متأكد من حذف سجل الصيانة؟')) return;
+            data.maintenance.splice(idx, 1);
+            addNotification('تم حذف سجل صيانة', 'warning');
+            showToast('تم حذف السجل', 'warning');
+            saveData();
+            renderAll();
+        }
+
+        // ================================================================
+        // 11. NOTIFICATIONS
+        // ================================================================
+        function deleteNotification(idx) {
+            data.notifications.splice(idx, 1);
+            saveData();
+            renderAll();
+        }
+
+        function clearAllNotifications() {
+            if (!confirm('هل أنت متأكد من مسح جميع الإشعارات؟')) return;
+            data.notifications = [];
+            saveData();
+            renderAll();
+            showToast('تم مسح جميع الإشعارات', 'info');
+        }
+
+        // ================================================================
+        // 12. BACKUP
+        // ================================================================
+        function exportBackup() {
+            const json = JSON.stringify(data, null, 2);
+            const blob = new Blob([json], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `RentalPro_Backup_${getPCDateLocale().replace(/\//g, '-')}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            addNotification('تم تصدير النسخ الاحتياطي (JSON)', 'success');
+            showToast('تم تصدير JSON بنجاح', 'success');
+        }
+
+        function importBackup(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const imported = JSON.parse(e.target.result);
+                    if (!imported.equipment || !imported.contracts) {
+                        showToast('ملف غير صالح', 'error');
+                        return;
+                    }
+                    if (!confirm('سيتم استبدال جميع البيانات الحالية. هل أنت متأكد؟')) return;
+                    data = imported;
+                    saveData();
+                    renderAll();
+                    addNotification('تم استيراد البيانات من ملف JSON', 'success');
+                    showToast('تم استيراد البيانات بنجاح', 'success');
+                } catch (err) {
+                    showToast('خطأ في قراءة الملف', 'error');
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = '';
+        }
+
+        // ================================================================
+        // 13. SETTINGS
+        // ================================================================
+        function saveSettings(e) {
+            e.preventDefault();
+            data.settings.appName = document.getElementById('setAppName').value.trim() || 'RentalPro DZ';
+            data.settings.fontSize = parseInt(document.getElementById('setFontSize').value) || 16;
+            data.settings.theme = document.getElementById('setTheme').value;
+
+            saveData();
+            renderAll();
+            showToast('تم حفظ الإعدادات', 'success');
+        }
+
+        // ================================================================
+        // 14. NAVIGATION
+        // ================================================================
+        function navigateTo(page) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            const target = document.getElementById(`page-${page}`);
+            if (target) target.classList.add('active');
+
+            document.querySelectorAll('.sidebar-menu a').forEach(a => a.classList.remove('active'));
+            const link = document.querySelector(`.sidebar-menu a[data-page="${page}"]`);
+            if (link) link.classList.add('active');
+
+            const titles = {
+                dashboard: 'لوحة <span>التحكم</span>',
+                contracts: 'إدارة <span>العقود</span>',
+                'new-contract': 'عقد <span>جديد</span>',
+                equipment: 'إدارة <span>المعدات</span>',
+                debts: 'إدارة <span>الديون</span>',
+                blocked: 'الزبائن <span>المحظورين</span>',
+                maintenance: 'سجلات <span>الصيانة</span>',
+                notifications: 'سجل <span>الإشعارات</span>',
+                reports: '<span>التقارير</span> والإحصائيات',
+                backup: 'النسخ <span>الاحتياطي</span>',
+                settings: '<span>الإعدادات</span>'
+            };
+            document.getElementById('pageTitle').innerHTML = titles[page] || page;
+
+            document.getElementById('sidebar').classList.remove('open');
+
+            if (page === 'new-contract') { populateEquipmentDropdown();
+                renderPricingPreview(); }
+            if (page === 'reports') { renderTopEquipmentChart();
+                renderReportsSummary(); }
+            if (page === 'dashboard') renderDashboard();
+        }
+
+        // ================================================================
+        // 15. EVENT LISTENERS & INIT
+        // ================================================================
+        document.addEventListener('DOMContentLoaded', () => {
+            // Sidebar navigation
+            document.querySelectorAll('.sidebar-menu a[data-page]').forEach(a => {
+                a.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    navigateTo(a.dataset.page);
+                });
+            });
+
+            // Hamburger
+            document.getElementById('hamburger').addEventListener('click', () => {
+                document.getElementById('sidebar').classList.toggle('open');
+            });
+
+            // Theme toggle
+            document.getElementById('themeToggle').addEventListener('click', () => {
+                const current = data.settings.theme || 'dark';
+                data.settings.theme = current === 'dark' ? 'light' : 'dark';
+                saveData();
+                applyTheme();
+                showToast(`الوضع ${data.settings.theme === 'dark' ? 'داكن' : 'فاتح'}`, 'info');
+            });
+
+            // Notification toggle
+            document.getElementById('notifToggle').addEventListener('click', () => navigateTo('notifications'));
+
+            // Contract search
+            document.getElementById('contractSearch').addEventListener('input', () => { contractPage = 1;
+                renderContracts(); });
+
+            // Online status
+            window.addEventListener('online', () => { updateStatus();
+                showToast('تم استعادة الاتصال بالإنترنت', 'success'); });
+            window.addEventListener('offline', () => { updateStatus();
+                showToast('فقدان الاتصال بالإنترنت', 'warning'); });
+
+            // Close sidebar on outside click
+            document.addEventListener('click', (e) => {
+                const sidebar = document.getElementById('sidebar');
+                const hamburger = document.getElementById('hamburger');
+                if (window.innerWidth <= 992) {
+                    if (!sidebar.contains(e.target) && !hamburger.contains(e.target)) {
+                        sidebar.classList.remove('open');
+                    }
+                }
+            });
+
+            // Keyboard shortcut
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') closeModal();
+                if (e.key === 'F1') { e.preventDefault();
+                    navigateTo('dashboard'); }
+            });
+
+            // Initialize
+            renderAll();
+            populateEquipmentDropdown();
+
+            console.log('🚀 RentalPro DZ v2.0 initialized successfully!');
+            console.log(`📦 ${data.contracts.length} contracts, ${data.equipment.length} equipment items`);
+            console.log(`🕐 وقت الحاسوب: ${getPCLocale()}`);
+        });
+
+        // ================================================================
+        // EXPOSE FUNCTIONS TO GLOBAL SCOPE
+        // ================================================================
+        window.navigateTo = navigateTo;
+        window.openModal = openModal;
+        window.closeModal = closeModal;
+        window.showToast = showToast;
+        window.saveContract = saveContract;
+        window.openNewContract = openNewContract;
+        window.openReturnContract = openReturnContract;
+        window.confirmReturn = confirmReturn;
+        window.deleteContract = deleteContract;
+        window.openPayDebt = openPayDebt;
+        window.confirmPayDebt = confirmPayDebt;
+        window.openBlockClient = openBlockClient;
+        window.confirmBlock = confirmBlock;
+        window.toggleBlock = toggleBlock;
+        window.deleteClient = deleteClient;
+        window.openAddEquipment = openAddEquipment;
+        window.saveEquipment = saveEquipment;
+        window.openEditEquipment = openEditEquipment;
+        window.deleteEquipment = deleteEquipment;
+        window.openAddManualDebt = openAddManualDebt;
+        window.saveManualDebt = saveManualDebt;
+        window.openPayManualDebt = openPayManualDebt;
+        window.confirmPayManualDebt = confirmPayManualDebt;
+        window.deleteManualDebt = deleteManualDebt;
+        window.openAddMaintenance = openAddMaintenance;
+        window.saveMaintenance = saveMaintenance;
+        window.openEditMaintenance = openEditMaintenance;
+        window.deleteMaintenance = deleteMaintenance;
+        window.deleteNotification = deleteNotification;
+        window.clearAllNotifications = clearAllNotifications;
+        window.exportBackup = exportBackup;
+        window.importBackup = importBackup;
+        window.saveSettings = saveSettings;
+        window.toggleContractFilter = toggleContractFilter;
+        window.changeContractPage = changeContractPage;
+        window.renderPricingPreview = renderPricingPreview;
+        window.populateEquipmentDropdown = populateEquipmentDropdown;
+        window.renderAll = renderAll;
+        window.resetNewContractForm = resetNewContractForm;
+        window.formatCurrency = formatCurrency;
+        window.getEquipment = getEquipment;
+        window.isClientBlocked = isClientBlocked;
+        window.addNotification = addNotification;
+        window.calculatePrice = calculatePrice;
+        window.getElapsedHoursPC = getElapsedHoursPC;
+        window.getPCNow = getPCNow;
+        window.getPCLocale = getPCLocale;
+        window.getPCTimeString = getPCTimeString;
+        window.updatePCClock = updatePCClock;
+        window.data = data;
+        window.saveData = saveData;
+        window.liveInterval = liveInterval;
+        window.updateInterval = updateInterval;
+        window.clockInterval = clockInterval;
+    </script>
+</body>
+</html>
